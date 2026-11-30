@@ -1,15 +1,15 @@
-/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-// redshift-space.js — visual redshift-space distortion helper
+
+
+
+
+
+
+
+
+
+
+
 
 function _rsdClamp(v, lo, hi) {
     return Math.min(hi, Math.max(lo, v));

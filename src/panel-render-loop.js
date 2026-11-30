@@ -1,5 +1,5 @@
-// panel-render-loop.js
-// Per-panel simulation + RSD processing extracted from index render loop.
+
+
 
 async function processPanelPhysicsAndRSD(opts) {
     const {

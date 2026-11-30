@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nyx 大数据分析 · 算法与定量结果</title>
+    <style>
+        :root {
+            --bg: #04060c;
+            --accent: #4da3ff;
+            --line: #1b2a41;
+            --card: rgba(12, 19, 32, 0.72);
+            --text: #aebdd2;
+            --muted: #7a8ea8;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            background:
+                radial-gradient(1200px 620px at 18% -8%, rgba(45, 92, 160, .20), transparent 62%),
+                radial-gradient(900px 520px at 92% -2%, rgba(120, 60, 160, .14), transparent 58%),
+                var(--bg);
+            color: var(--text);
+            font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+
+        header {
+            position: sticky; top: 0; z-index: 20;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 12px 26px;
+            background: rgba(6, 10, 18, .82);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand .dot {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--accent); box-shadow: 0 0 12px var(--accent); flex: none;
+        }
+        .brand b { font-size: 14px; font-weight: 600; color: #e6f0ff; letter-spacing: .01em; white-space: nowrap; }
+        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            appearance: none; cursor: pointer; text-decoration: none;
+            font-size: 12px; font-weight: 600; color: #cfe0f5;
+            background: rgba(30, 41, 59, .5);
+            border: 1px solid var(--line); border-radius: 8px;
+            padding: 7px 13px; transition: .18s; white-space: nowrap;
+        }
+        .btn:hover { border-color: var(--accent); color: #fff; background: rgba(77, 163, 255, .12); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #04101f; }
+        .btn.primary:hover { background: #6cb4ff; color: #04101f; }
+
+
+        .layout {
+            max-width: 1320px; margin: 0 auto;
+            padding: 34px 24px 90px;
+            display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 40px;
+        }
+        .toc { position: sticky; top: 78px; align-self: start; }
+        .toc .cap {
+            font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+            color: #5f7590; margin-bottom: 12px;
+        }
+        .toc a {
+            display: block; text-decoration: none; color: var(--muted);
+            font-size: 12.5px; padding: 7px 0 7px 12px;
+            border-left: 2px solid transparent; transition: .16s;
+        }
+        .toc a:hover { color: #dbe7f7; border-left-color: rgba(77, 163, 255, .5); }
+        .toc a b { color: #cfe3ff; font-weight: 600; }
+
+        .content { min-width: 0; }
+
+
+        .hero { padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+        .eyebrow {
+            font-size: 10px; letter-spacing: .22em; color: #61809f;
+            text-transform: uppercase; margin-bottom: 12px;
+        }
+        .hero h1 {
+            font-size: 32px; line-height: 1.25; margin: 0 0 10px;
+            color: #eef5ff; font-weight: 650; letter-spacing: -.01em;
+        }
+        .hero .sub { margin: 0 0 16px; font-size: 13.5px; color: #8fa5c1; }
+        .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip {
+            font-size: 11px; color: #7dd3fc; background: rgba(56, 189, 248, .10);
+            border: 1px solid rgba(56, 189, 248, .30); padding: 3px 10px; border-radius: 999px;
+        }
+
+
+        .stat-strip {
+            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+            background: linear-gradient(180deg, rgba(16, 26, 43, .9), rgba(10, 17, 29, .9));
+            border: 1px solid var(--line); border-radius: 14px;
+            margin: 26px 0 8px; overflow: hidden;
+        }
+        .stat { padding: 16px 18px; border-left: 1px solid rgba(27, 42, 65, .8); }
+        .stat:first-child { border-left: none; }
+        .stat .label { font-size: 10.5px; color: #7a8ea8; letter-spacing: .05em; }
+        .stat .value {
+            font-size: 21px; font-weight: 700; color: #eef5ff;
+            margin-top: 7px; line-height: 1.15; font-variant-numeric: tabular-nums;
+        }
+        .stat .sub { font-size: 10px; color: #6b7f99; margin-top: 5px; }
+        .stat .accent { color: #6cb4ff; }
+
+
+        section.block { padding-top: 46px; }
+        .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+        .sec-head .num {
+            font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent);
+            border: 1px solid rgba(77, 163, 255, .35); background: rgba(77, 163, 255, .1);
+            border-radius: 6px; padding: 2px 7px;
+        }
+        .sec-head h2 { font-size: 18px; margin: 0; color: #e6f0ff; font-weight: 600; }
+        .sec-desc { margin: 8px 0 20px; font-size: 12.5px; color: #8497b0; line-height: 1.7; max-width: 860px; }
+
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .card {
+            background: var(--card); border: 1px solid var(--line);
+            border-radius: 14px; padding: 14px 14px 12px;
+            display: flex; flex-direction: column;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+        }
+        .card:hover {
+            transform: translateY(-3px); border-color: rgba(77, 163, 255, .42);
+            box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .9);
+        }
+        .card h3 { font-size: 13px; color: #d6e7ff; margin: 2px 2px 8px; font-weight: 600; }
+        .card .chart { width: 100%; height: 300px; }
+        .card img { width: 100%; border-radius: 9px; display: block; background: #0b1220; border: 1px solid rgba(27, 42, 65, .6); }
+        .card p { font-size: 11.5px; color: #8497b0; line-height: 1.65; margin: 8px 2px 2px; }
+        .hint { font-size: 10.5px; color: #5f7590; margin: 0 2px 8px; }
+
+
+        .methods {
+            margin-top: 46px; padding: 22px 24px;
+            background: linear-gradient(180deg, rgba(14, 23, 38, .85), rgba(9, 15, 26, .85));
+            border: 1px solid var(--line); border-radius: 14px;
+        }
+        .methods h2 { font-size: 15px; margin: 0 0 14px; color: #d6e7ff; font-weight: 600; }
+        .methods ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 26px; }
+        .methods li {
+            font-size: 12px; line-height: 1.75; color: #9caec5;
+            padding-left: 14px; position: relative;
+        }
+        .methods li::before {
+            content: ""; position: absolute; left: 0; top: 8px;
+            width: 5px; height: 5px; border-radius: 50%; background: rgba(77, 163, 255, .75);
+        }
+        .methods li b { color: #dbe9fb; font-weight: 600; }
+        .conclusion {
+            margin: 20px 0 0; padding: 15px 17px; border-radius: 10px;
+            background: rgba(77, 163, 255, .055);
+            border-left: 3px solid rgba(77, 163, 255, .65);
+            font-size: 12.5px; line-height: 1.85; color: #a7b9cf;
+        }
+        .conclusion b { color: #e2eeff; }
+        .note { margin-top: 16px; font-size: 11.5px; line-height: 1.8; color: #70869d; }
+        .note b { color: #a9bdd6; }
+
+
+        @media (max-width: 1180px) {
+            .layout { grid-template-columns: 1fr; gap: 0; }
+            .toc { display: none; }
+            .stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .stat:nth-child(3n+1) { border-left: none; }
+            .stat:nth-child(n+4) { border-top: 1px solid rgba(27, 42, 65, .8); }
+        }
+        @media (max-width: 880px) {
+            .grid { grid-template-columns: 1fr; }
+            .card .chart { height: 280px; }
+            .methods ul { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 25px; }
+        }
+        @media (max-width: 640px) {
+            header { padding: 10px 14px; }
+            .brand b { display: none; }
+            .layout { padding: 24px 14px 70px; }
+            .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat:nth-child(3n+1) { border-left: 1px solid rgba(27, 42, 65, .8); }
+            .stat:nth-child(2n+1) { border-left: none; }
+            .stat:nth-child(n+3) { border-top: 1px solid rgba(27, 42, 65, .8); }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <span class="dot"></span>
+        <b>Nyx 大数据分析</b>
+    </div>
+    <div class="top-actions">
+        <a class="btn primary" href="nyx.html">← 返回 Nyx 可视化</a>
+        <a class="btn" href="explorer.html">宇宙网模拟演示</a>
+    </div>
+</header>
+
+<div class="layout">
+    <nav class="toc">
+        <div class="cap">目录</div>
+        <a href="#overview"><b>概览</b></a>
+        <a href="#evolution">时序演化</a>
+        <a href="#structure">结构统计与检验</a>
+        <a href="#clusters">节点识别与聚类</a>
+        <a href="#methods">方法说明</a>
+    </nav>
+
+    <main class="content">
+        <section id="overview" class="hero">
+            <div class="eyebrow">Nyx Cosmological Simulation · Big Data Analytics</div>
+            <h1>宇宙密度场的大数据分析</h1>
+            <p class="sub">对 100 个时间步、约 2.1 亿个体素的密度场执行统计检验、频域分析、空间聚类与无监督分类，把体渲染的视觉判断转化为可复现的定量曲线。</p>
+            <div class="chips">
+                <span class="chip">Python</span>
+                <span class="chip">NumPy</span>
+                <span class="chip">SciPy</span>
+                <span class="chip">scikit-learn</span>
+                <span class="chip">3D-FFT</span>
+            </div>
+
+            <div class="stat-strip">
+                <div class="stat"><div class="label">数据规模</div><div class="value" id="mScale">100 × 128³</div><div class="sub" id="mScaleSub">约 2.10 亿体素</div></div>
+                <div class="stat"><div class="label">密度均值 μ</div><div class="value" id="mMean">9.485 → 9.319</div><div class="sub">100 步单调下降</div></div>
+                <div class="stat"><div class="label">涨落方差 σ² 增长</div><div class="value accent" id="mSigma">—</div><div class="sub" id="mSigmaSub">线性拟合 R²=—</div></div>
+                <div class="stat"><div class="label">KS 分布检验</div><div class="value" id="mKS">D = —</div><div class="sub" id="mKSSub">p ≈ —</div></div>
+                <div class="stat"><div class="label">致密节点数量</div><div class="value" id="mNode">— → —</div><div class="sub">固定阈值 · 6 邻域</div></div>
+                <div class="stat"><div class="label">K-Means 分类阈值</div><div class="value" id="mKMeans">— / —</div><div class="sub">空洞 · 纤维 · 节点</div></div>
+            </div>
+        </section>
+
+        <section id="evolution" class="block">
+            <div class="sec-head"><span class="num">01</span><h2>时序演化</h2></div>
+            <p class="sec-desc">逐时间步统计密度分布的中心位置、离散程度与两端分位，观察物质如何从均值区间向两端迁移。</p>
+            <div class="grid" id="gridEvo"></div>
+        </section>
+
+        <section id="structure" class="block">
+            <div class="sec-head"><span class="num">02</span><h2>结构统计与检验</h2></div>
+            <p class="sec-desc">用频域与空间统计度量各尺度结构的增长，并以假设检验判断分布是否发生了显著漂移。</p>
+            <div class="grid" id="gridStruct"></div>
+        </section>
+
+        <section id="clusters" class="block">
+            <div class="sec-head"><span class="num">03</span><h2>节点识别与聚类</h2></div>
+            <p class="sec-desc">通过三维连通域标记识别宇宙网节点，并用无监督聚类把体素划分为空洞、纤维、节点三类。</p>
+            <div class="grid" id="gridCluster"></div>
+        </section>
+
+        <section id="methods" class="methods">
+            <h2>所用大数据分析算法</h2>
+            <ul>
+                <li><b>描述性统计与高阶矩：</b>逐时间步计算均值、标准差、分位数、偏度、超额峰度与香农熵，刻画分布形态的时序漂移。</li>
+                <li><b>假设检验：</b>双样本 Kolmogorov–Smirnov 检验定量判定步 0 与步 99 密度分布是否相同；正态性检验追踪偏离高斯的程度。</li>
+                <li><b>频域分析（3D-FFT）：</b>对密度涨落场做三维快速傅里叶变换，球对称平均得到功率谱 P(k)，度量各尺度结构的增长。</li>
+                <li><b>空间统计：</b>由功率谱反演两点相关函数 ξ(r)，验证小尺度正关联随演化增强。</li>
+                <li><b>空间聚类：</b>以固定阈值提取致密体素，用三维连通域标记识别宇宙网节点，统计其数量与体积占比的演化。</li>
+                <li><b>无监督分类：</b>用 K-Means（K=3）将体素聚为空洞/纤维/节点三类，追踪三类体积占比随时间的双向迁移。</li>
+                <li><b>趋势建模：</b>对密度涨落方差 σ²(t) 与均值 μ(t) 做最小二乘线性拟合，以 R² 评估结构增长的可预测性。</li>
+            </ul>
+            <p class="conclusion">
+                六类算法互为印证：早期密度场近均匀、近高斯；在 100 个时间步的引力作用下，<b>方差增长十余倍、右尾拉长、小尺度功率抬升、致密节点数量并合减少而体积占比增加</b>，最终形成节点—纤维—空洞的宇宙网。统计检验拒绝"分布不变"原假设，频域与空间统计一致表明结构在小尺度率先形成并层级并合，为可视化结论提供了定量支撑，也体现了大数据分析在宇宙学模拟数据中的应用价值。
+            </p>
+            <p class="note"><b>数据说明：</b>本页指标与图表是对当前数据集（Nyx 100 步）的离线分析结果快照；更换数据后重新运行分析脚本并刷新本页即可更新。</p>
+        </section>
+    </main>
+</div>
+
+<script src="analysis/vendor/echarts.min.js"></script>
+<script src="analysis/analysis_data.js"></script>
+<script>
+(function () {
+    var CARDS = {
+        gridEvo: [
+            { id: 'c01', t: '均值下降与标准差增长', d: '100 步内密度均值单调下降、标准差持续增大，物质从均值区间向两端迁移。', img: '01_mean_std_evolution.png' },
+            { id: 'c02', t: '高阶矩与香农熵演化', d: '正偏与尖峰厚尾持续存在，分布偏离正态；香农熵刻画分布不均匀度上升。', img: '02_moments_entropy.png' },
+            { id: 'c03', t: '密度分位演化', d: '1% 与 99% 分位向两端拉开，分位跨度扩大是团块化的定量证据。', img: '03_quantiles.png' },
+            { id: 'c05', t: 'σ² 增长与线性拟合', d: '密度涨落方差随时间近似线性增长，拟合优度 R² 评估结构增长的可预测性。', img: '05_sigma_growth_fit.png' }
+        ],
+        gridStruct: [
+            { id: 'c04', t: '功率谱 P(k) 演化', d: '3D-FFT 球对称平均：各尺度功率整体抬升，小尺度（大 k）增长领先。', img: '04_power_spectrum.png' },
+            { id: 'c09', t: '两点相关函数 ξ(r)', d: '由 P(k) 反演，小尺度正关联振幅随演化显著增强。', img: '09_two_point_correlation.png' },
+            { id: 'c08', t: 'KS 分布检验', d: '步 0 与步 99 分布叠加，KS 统计量定量拒绝"分布相同"原假设。', img: '08_ks_distribution.png' }
+        ],
+        gridCluster: [
+            { id: 'c06', t: '连通域密度峰（节点）', d: '固定阈值 + 三维连通域标记：小团块并合使数量减少，致密体素占比上升。', img: '06_node_clusters.png' },
+            { id: 'c07', t: 'K-Means 三类体积占比', d: '无监督聚类：空洞区占比先升后稳，节点区占比单调上升。', img: '07_kmeans_class_fraction.png' }
+        ]
+    };
+    var useChart = (typeof echarts !== 'undefined');
+    Object.keys(CARDS).forEach(function (gid) {
+        var el = document.getElementById(gid);
+        if (!el) return;
+        el.innerHTML = CARDS[gid].map(function (c) {
+            var body = useChart
+                ? '<div class="chart" id="' + c.id + '"></div><p class="hint">悬停查看数值</p>'
+                : '<img src="analysis/charts/' + c.img + '" alt="' + c.t + '" loading="lazy">';
+            return '<div class="card"><h3>' + c.t + '</h3>' + body + '<p>' + c.d + '</p></div>';
+        }).join('');
+    });
+
+    function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    var D = (typeof ANALYSIS_DATA !== 'undefined') ? ANALYSIS_DATA : null;
+    if (!D) return;
+    var d = D.data, f = D.fitting;
+    set('mScale', d.timesteps + ' × ' + d.grid + '³');
+    set('mScaleSub', '总计 ' + (d.total_voxels / 1e8).toFixed(2) + ' 亿体素');
+    set('mMean', f.mean_start.toFixed(3) + ' → ' + f.mean_end.toFixed(3));
+    set('mSigma', f.sigma2_linear.growth_ratio.toFixed(2) + ' ×');
+    set('mSigmaSub', '线性拟合 R²=' + f.sigma2_linear.r2.toFixed(3));
+    var h = D.hypothesis.ks_2samp_step0_vs_step99;
+    set('mKS', 'D = ' + h.statistic.toFixed(4));
+    set('mKSSub', 'p ≈ ' + (h.pvalue === 0 ? '< 1e-300' : h.pvalue.toExponential(1)));
+    var n = D.node_evolution;
+    set('mNode', n.count_start + ' → ' + n.count_end);
+    var c = D.kmeans_centers;
+    set('mKMeans', c[0].toFixed(2) + ' / ' + c[1].toFixed(2));
+
+    if (!useChart) return;
+
+
+    var R = D.per_step;
+    var steps = R.map(function (r) { return r.step; });
+    var catX = steps.map(String);
+    var C = {
+        blue: '#60a5fa', pink: '#f472b6', green: '#34d399',
+        amber: '#fbbf24', purple: '#a78bfa', cyan: '#22d3ee'
+    };
+    var AX_LINE = { lineStyle: { color: '#26364e' } };
+    var AX_LABEL = { color: '#8497b0', fontSize: 10 };
+    var SPLIT = { lineStyle: { color: 'rgba(38,54,78,.45)' } };
+    var TIP = {
+        trigger: 'axis',
+        backgroundColor: 'rgba(8,13,22,.95)',
+        borderColor: '#26364e', borderWidth: 1,
+        textStyle: { color: '#d6e7ff', fontSize: 11 },
+        axisPointer: {
+            type: 'cross',
+            lineStyle: { color: 'rgba(77,163,255,.5)' },
+            crossStyle: { color: 'rgba(77,163,255,.5)' },
+            label: { backgroundColor: '#1b2a41', color: '#d6e7ff', fontSize: 10 }
+        }
+    };
+    function yAxis(name) {
+        return {
+            type: 'value', name: name,
+            nameTextStyle: { color: '#6f83a0', fontSize: 10 },
+            axisLine: AX_LINE, axisLabel: AX_LABEL, splitLine: SPLIT,
+            scale: true
+        };
+    }
+    function xCat(name) {
+        return {
+            type: 'category', data: catX, name: name,
+            nameTextStyle: { color: '#6f83a0', fontSize: 10 },
+            axisLine: AX_LINE, axisLabel: { color: '#8497b0', fontSize: 10, interval: 19 },
+            splitLine: { show: false }
+        };
+    }
+    function base(gridRight) {
+        return {
+            backgroundColor: 'transparent',
+            textStyle: { color: '#aebdd2' },
+            grid: { left: 46, right: gridRight || 46, top: 40, bottom: 26 },
+            tooltip: TIP,
+            legend: {
+                top: 2, left: 4, itemWidth: 14, itemHeight: 8, itemGap: 12,
+                textStyle: { color: '#a9bdd6', fontSize: 10 }
+            }
+        };
+    }
+    function line(name, data, color, extra) {
+        var o = {
+            name: name, type: 'line', data: data,
+            showSymbol: false, symbolSize: 5,
+            lineStyle: { width: 2, color: color }, itemStyle: { color: color }
+        };
+        if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+        return o;
+    }
+    function num(v) { return (v === undefined || v === null || isNaN(v)) ? '—' : v; }
+    function fx(digits) { return function (v) { return Number(v).toFixed(digits); }; }
+
+    var charts = [];
+    function mk(id, opt) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var ch = echarts.init(el);
+        ch.setOption(opt);
+        charts.push(ch);
+    }
+
+
+    var meanArr = R.map(function (r) { return r.mean; });
+    var stdArr = R.map(function (r) { return r.std; });
+    var fitMean = steps.map(function (s) { return f.mean_linear.a * s + f.mean_linear.b; });
+    mk('c01', Object.assign(base(50), {
+        xAxis: xCat('时间步'),
+        yAxis: [yAxis('log10 密度'), yAxis('标准差 σ')],
+        series: [
+            line('均值 μ', meanArr, C.blue),
+            line('均值拟合', fitMean, C.blue, { lineStyle: { width: 1, type: 'dashed', color: C.blue, opacity: .7 } }),
+            line('标准差 σ', stdArr, C.pink, { yAxisIndex: 1 })
+        ],
+        tooltip: Object.assign({}, TIP, { valueFormatter: fx(4) })
+    }));
+
+
+    mk('c02', Object.assign(base(50), {
+        xAxis: xCat('时间步'),
+        yAxis: [yAxis('矩'), yAxis('香农熵')],
+        series: [
+            line('偏度', R.map(function (r) { return r.skew; }), C.green),
+            line('超额峰度', R.map(function (r) { return r.kurtosis_excess; }), C.amber),
+            line('香农熵', R.map(function (r) { return r.entropy; }), C.purple, { yAxisIndex: 1 })
+        ],
+        tooltip: Object.assign({}, TIP, { valueFormatter: fx(3) })
+    }));
+
+
+    mk('c03', Object.assign(base(), {
+        xAxis: xCat('时间步'),
+        yAxis: yAxis('log10 密度'),
+        series: [
+            line('1% 分位', R.map(function (r) { return r.q01; }), C.pink),
+            line('50% 分位', R.map(function (r) { return r.q50; }), '#e2e8f0'),
+            line('99% 分位', R.map(function (r) { return r.q99; }), C.green)
+        ],
+        tooltip: Object.assign({}, TIP, { valueFormatter: fx(3) })
+    }));
+
+
+    var kArr = D.pk.k;
+    var pkSeries = Object.keys(D.pk.curves).sort(function (a, b) { return a - b; }).map(function (key, i) {
+        var vals = D.pk.curves[key];
+        var pairs = kArr.map(function (k, j) { return [k, vals[j]]; });
+        var colors = [C.blue, C.cyan, C.green, C.amber, C.pink];
+        return {
+            name: '步 ' + String(key).padStart(2, '0'),
+            type: 'line', data: pairs, showSymbol: false,
+            lineStyle: { width: 2, color: colors[i % colors.length] },
+            itemStyle: { color: colors[i % colors.length] },
+            connectNulls: true
+        };
+    });
+    mk('c04', Object.assign(base(), {
+        xAxis: {
+            type: 'log', name: 'k', nameTextStyle: { color: '#6f83a0', fontSize: 10 },
+            axisLine: AX_LINE, axisLabel: { color: '#8497b0', fontSize: 10 },
+            splitLine: SPLIT
+        },
+        yAxis: {
+            type: 'log', name: 'P(k)', nameTextStyle: { color: '#6f83a0', fontSize: 10 },
+            axisLine: AX_LINE, axisLabel: { color: '#8497b0', fontSize: 10 },
+            splitLine: SPLIT
+        },
+        series: pkSeries,
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(8,13,22,.95)', borderColor: '#26364e', borderWidth: 1,
+            textStyle: { color: '#d6e7ff', fontSize: 11 },
+            formatter: function (p) {
+                return '步 ' + p.seriesName.replace('步 ', '') + '<br/>k = ' + Number(p.value[0]).toFixed(3) +
+                    '<br/>P(k) = ' + Number(p.value[1]).toExponential(2);
+            }
+        }
+    }));
+
+
+    var sig2 = R.map(function (r) { return r.delta_std * r.delta_std; });
+    var fitSig2 = steps.map(function (s) { return f.sigma2_linear.a * s + f.sigma2_linear.b; });
+    mk('c05', Object.assign(base(), {
+        xAxis: xCat('时间步'),
+        yAxis: yAxis('σ²'),
+        series: [
+            { name: 'σ²(t) 实测', type: 'scatter', data: sig2, symbolSize: 5, itemStyle: { color: C.blue } },
+            line('线性拟合', fitSig2, C.pink)
+        ],
+        tooltip: Object.assign({}, TIP, { valueFormatter: fx(2) })
+    }));
+
+
+    var nodeCount = R.map(function (r) { return r.node_count; });
+    var nodePct = R.map(function (r) { return r.node_voxels / d.voxels_per_step * 100; });
+    mk('c06', Object.assign(base(50), {
+        xAxis: xCat('时间步'),
+        yAxis: [yAxis('节点数'), yAxis('致密体素占比 (%)')],
+        series: [
+            line('节点（团块）数量', nodeCount, C.amber),
+            line('致密体素占比', nodePct, C.cyan, { yAxisIndex: 1 })
+        ],
+        tooltip: Object.assign({}, TIP, {
+            formatter: function (ps) {
+                var s = '时间步 ' + ps[0].axisValue + '<br/>';
+                ps.forEach(function (p) {
+                    var v = p.seriesName.indexOf('占比') >= 0 ? Number(p.value).toFixed(3) + '%' : p.value;
+                    s += p.marker + p.seriesName + '：' + v + '<br/>';
+                });
+                return s;
+            }
+        })
+    }));
+
+
+    function area(name, data, color) {
+        return {
+            name: name, type: 'line', stack: 'total', data: data,
+            showSymbol: false, lineStyle: { width: 1, color: color },
+            itemStyle: { color: color }, areaStyle: { opacity: .55 }
+        };
+    }
+    mk('c07', Object.assign(base(), {
+        xAxis: xCat('时间步'),
+        yAxis: { type: 'value', name: '体积占比 (%)', nameTextStyle: { color: '#6f83a0', fontSize: 10 }, max: 100, axisLine: AX_LINE, axisLabel: AX_LABEL, splitLine: SPLIT },
+        series: [
+            area('空洞', R.map(function (r) { return r.frac_void * 100; }), C.cyan),
+            area('纤维', R.map(function (r) { return r.frac_filament * 100; }), '#a3e635'),
+            area('节点', R.map(function (r) { return r.frac_node * 100; }), '#f43f5e')
+        ],
+        tooltip: Object.assign({}, TIP, { valueFormatter: function (v) { return Number(v).toFixed(2) + '%'; } })
+    }));
+
+
+    var dist = D.distributions;
+    mk('c08', Object.assign(base(), {
+        xAxis: Object.assign(xCat('log10 密度'), { data: dist.x.map(function (v) { return v.toFixed(2); }), axisLabel: { color: '#8497b0', fontSize: 10, interval: 7 } }),
+        yAxis: yAxis('概率密度'),
+        series: [
+            line('步 00', dist.step0, C.blue, { smooth: true }),
+            line('步 99', dist.step99, C.pink, { smooth: true })
+        ],
+        tooltip: Object.assign({}, TIP, {
+            formatter: function (ps) {
+                var s = 'log10 密度 ≈ ' + ps[0].axisValue + '<br/>';
+                ps.forEach(function (p) {
+                    s += p.marker + p.seriesName + '：' + Number(p.value).toFixed(3) + '<br/>';
+                });
+                return s;
+            }
+        })
+    }));
+
+
+    var x0 = D.xi['0'], x99 = D.xi['99'];
+    mk('c09', Object.assign(base(), {
+        xAxis: {
+            type: 'value', name: '距离 r (格点)', min: 0, max: d.grid / 2,
+            nameTextStyle: { color: '#6f83a0', fontSize: 10 },
+            axisLine: AX_LINE, axisLabel: AX_LABEL, splitLine: SPLIT
+        },
+        yAxis: yAxis('ξ(r)'),
+        series: [
+            { name: '步 00', type: 'line', data: x0.r.map(function (r, i) { return [r, x0.xi[i]]; }), showSymbol: false, lineStyle: { width: 2, color: C.blue }, itemStyle: { color: C.blue } },
+            { name: '步 99', type: 'line', data: x99.r.map(function (r, i) { return [r, x99.xi[i]]; }), showSymbol: false, lineStyle: { width: 2, color: C.pink }, itemStyle: { color: C.pink } }
+        ],
+        tooltip: Object.assign({}, TIP, { valueFormatter: fx(2) })
+    }));
+
+    window.addEventListener('resize', function () {
+        charts.forEach(function (c) { c.resize(); });
+    });
+})();
+</script>
+</body>
+</html>

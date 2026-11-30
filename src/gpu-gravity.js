@@ -1,32 +1,32 @@
-﻿/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
+﻿
 
-// ============================================================
-// GPU Gravity Computation via WebGPU Compute Shaders
-// Falls back to CPU when WebGPU is unavailable
-//
-// ASYNC PIPELINE (live playback):
-//   Forces and densities are returned with 1-frame latency.
-//   Frame N dispatches compute, while reading back frame N-1's result.
-//   This prevents GPU readback from blocking the render loop.
-//   The 1-frame lag (~16-33ms at 30-60fps) is negligible because:
-//   - Density fields change slowly (5% lerp smoothing each frame)
-//   - Gravity forces produce sub-pixel velocity changes per frame
-//   - Equivalent to a half-step offset in leapfrog integration
-//
-// SYNC MODE (recording):
-//   Forces are awaited synchronously to ensure frame-perfect results.
-//   Recording calls render() once per timestep, so a 1-frame lag would
-//   be a 1-timestep lag — unacceptable for deterministic output.
-// ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const GRAVITY_WGSL = `
 struct Params {
@@ -69,8 +69,6 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     var localDensity: f32 = 0.0;
     var crossingCount: f32 = 0.0;
 
-    // Density count uses a fixed 3x3 neighborhood (1-cell radius)
-    // for consistent coloring between CPU and GPU modes
     var colorDensity: f32 = 0.0;
 
     let iGridW = i32(params.gridW);
@@ -79,11 +77,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
     for (var dyC: i32 = -sr; dyC <= sr; dyC = dyC + 1) {
         for (var dxC: i32 = -sr; dxC <= sr; dxC = dxC + 1) {
-            // Skip corners beyond circular search radius
             if (dxC * dxC + dyC * dyC > sr * sr) {
                 continue;
             }
-            // Is this cell within the 3x3 neighborhood? (for density coloring)
             let isColorCell = (dxC >= -1 && dxC <= 1 && dyC >= -1 && dyC <= 1);
 
             var cx = gx + dxC;
@@ -123,14 +119,12 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
                         let dy = positions[j * 2u + 1u] + shiftY - py;
                         let distSq = dx * dx + dy * dy;
 
-                        // Gravity force: F = G_eff * d / (|d|^2 + epsilon^2)  [2D: |F| ∝ 1/r]
                         if (params.doPhysics == 1u && distSq < params.maxDistSq && distSq > 1.0) {
                             let f = params.effectiveGravity / (distSq + params.softeningLengthSq);
                             fx = fx + dx * f;
                             fy = fy + dy * f;
                         }
 
-                        // Shell crossing detection (ADHESION)
                         if (distSq < params.shellCrossingRadiusSq) {
                             let dot = tForces[i * 2u] * tForces[j * 2u]
                                     + tForces[i * 2u + 1u] * tForces[j * 2u + 1u];
@@ -160,27 +154,27 @@ class GPUGravityCompute {
         this.pipeline = null;
         this.bindGroupLayout = null;
 
-        // Allocated capacities
+
         this.allocatedN = 0;
         this.allocatedGridSize = 0;
 
-        // GPU buffers
+
         this.positionBuffer = null;
         this.tracerForcesBuffer = null;
         this.cellOffsetsBuffer = null;
         this.sortedIndicesBuffer = null;
         this.paramsBuffer = null;
         this.outDataBuffer = null;
-        this.densityOutBuffer = null;   // Separate buffer for 3x3 density used in coloring
+        this.densityOutBuffer = null;
 
-        // Double-buffered staging for async readback
+
         this.stagingBuffers = [null, null];
         this.densityStagingBuffers = [null, null];
-        this.stagingIndex = 0;         // Which staging buffer to use next
-        this._pendingResult = null;    // Promise for previous frame's readback
-        this._lastResult = null;       // Cached result from previous frame
+        this.stagingIndex = 0;
+        this._pendingResult = null;
+        this._lastResult = null;
 
-        // CPU-side arrays for grid building
+
         this._cellIndices = null;
         this._cellCounts = null;
         this._writePositions = null;
@@ -206,12 +200,12 @@ class GPUGravityCompute {
 
             this.device = await adapter.requestDevice();
 
-            // Handle device loss gracefully — clean up all GPU resources
+
             this.device.lost.then((info) => {
                 console.warn('[GPUGravity] Device lost:', info.message);
                 this.available = false;
 
-                // Destroy allocated buffers to release GPU memory
+
                 const bufferNames = [
                     'positionBuffer', 'tracerForcesBuffer', 'sortedIndicesBuffer',
                     'cellOffsetsBuffer', 'outDataBuffer', 'densityOutBuffer', 'paramsBuffer'
@@ -224,11 +218,11 @@ class GPUGravityCompute {
                 this.stagingBuffers = [null, null];
                 this.densityStagingBuffers = [null, null];
 
-                // Clear pending async results and cached state
+
                 this._pendingResult = null;
                 this._lastResult = null;
 
-                // Null out device and pipeline so stale references aren't used
+
                 this.pipeline = null;
                 this.bindGroupLayout = null;
                 this.device = null;
@@ -236,12 +230,12 @@ class GPUGravityCompute {
                 this.allocatedGrid = 0;
             });
 
-            // Create compute pipeline
+
             const shaderModule = this.device.createShaderModule({
                 code: GRAVITY_WGSL
             });
 
-            // Check for compilation errors
+
             const compilationInfo = await shaderModule.getCompilationInfo();
             for (const message of compilationInfo.messages) {
                 if (message.type === 'error') {
@@ -274,7 +268,7 @@ class GPUGravityCompute {
                 }
             });
 
-            // Create the params uniform buffer (48 bytes for 12 fields, padded to 16-byte alignment = 48)
+
             this.paramsBuffer = this.device.createBuffer({
                 size: 48,
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -290,15 +284,15 @@ class GPUGravityCompute {
         }
     }
 
-    /**
-     * Ensure GPU buffers are large enough for N particles and gridSize cells.
-     * Recreates buffers if current allocation is insufficient.
-     */
+
+
+
+
     _ensureCapacity(N, gridSize) {
         const device = this.device;
 
         if (N > this.allocatedN) {
-            // Destroy old buffers
+
             if (this.positionBuffer) this.positionBuffer.destroy();
             if (this.tracerForcesBuffer) this.tracerForcesBuffer.destroy();
             if (this.sortedIndicesBuffer) this.sortedIndicesBuffer.destroy();
@@ -311,7 +305,7 @@ class GPUGravityCompute {
             this._pendingResult = null;
             this._lastResult = null;
 
-            // Allocate with 20% headroom
+
             const allocN = Math.ceil(N * 1.2);
 
             this.positionBuffer = device.createBuffer({
@@ -329,19 +323,19 @@ class GPUGravityCompute {
                 usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
             });
 
-            // Output: 4 floats per particle (fx, fy, fullDensity, crossingCount)
+
             this.outDataBuffer = device.createBuffer({
                 size: allocN * 4 * 4,
                 usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
             });
 
-            // Separate color density: 1 float per particle (3x3 cell count)
+
             this.densityOutBuffer = device.createBuffer({
                 size: allocN * 4,
                 usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
             });
 
-            // Double-buffered staging for pipelined readback
+
             const outSize = allocN * 4 * 4;
             const densSize = allocN * 4;
             this.stagingBuffers[0] = device.createBuffer({
@@ -363,7 +357,7 @@ class GPUGravityCompute {
 
             this.allocatedN = allocN;
 
-            // Resize CPU arrays
+
             this._cellIndices = new Uint32Array(allocN);
             this._positionsInterleaved = new Float32Array(allocN * 2);
         }
@@ -380,22 +374,22 @@ class GPUGravityCompute {
 
             this.allocatedGridSize = allocGrid;
 
-            // Resize CPU arrays
+
             this._cellOffsetsData = new Uint32Array(allocGrid * 2);
             this._cellCounts = new Uint32Array(allocGrid);
             this._writePositions = new Uint32Array(allocGrid);
         }
 
-        // Ensure sortedIndices CPU array exists
+
         if (!this._sortedIndicesData || this._sortedIndicesData.length < N) {
             this._sortedIndicesData = new Uint32Array(Math.ceil(N * 1.2));
         }
     }
 
-    /**
-     * Build GPU-friendly grid structure using counting sort on CPU.
-     * Creates cellOffsets (start, count per cell) and sorted particle indices.
-     */
+
+
+
+
     _buildGrid(physX, physY, N, cellSize, gridW, gridH) {
         const gridSize = gridW * gridH;
         const cellIndices = this._cellIndices;
@@ -404,14 +398,14 @@ class GPUGravityCompute {
         const sorted = this._sortedIndicesData;
         const writePos = this._writePositions;
 
-        // Zero cell counts
+
         cellCounts.fill(0, 0, gridSize);
 
-        // Count particles per cell
+
         for (let i = 0; i < N; i++) {
             let gx = Math.floor(physX[i] / cellSize);
             let gy = Math.floor(physY[i] / cellSize);
-            // Clamp for safety
+
             if (gx < 0) gx = 0;
             if (gx >= gridW) gx = gridW - 1;
             if (gy < 0) gy = 0;
@@ -421,7 +415,7 @@ class GPUGravityCompute {
             cellCounts[ci]++;
         }
 
-        // Prefix sum -> cell starts
+
         let prefix = 0;
         for (let c = 0; c < gridSize; c++) {
             offsets[c * 2] = prefix;
@@ -429,7 +423,7 @@ class GPUGravityCompute {
             prefix += cellCounts[c];
         }
 
-        // Sort particles by cell using counting sort
+
         writePos.fill(0, 0, gridSize);
         for (let i = 0; i < N; i++) {
             const ci = cellIndices[i];
@@ -441,27 +435,27 @@ class GPUGravityCompute {
         return gridSize;
     }
 
-    /**
-     * Run GPU gravity computation.
-     *
-     * In async mode (sync=false, default for live playback):
-     *   Uses double-buffered staging for pipelined readback.
-     *   Returns previous frame's result (1-frame latency).
-     *   Never blocks on GPU readback — the render loop stays smooth.
-     *
-     * In sync mode (sync=true, used during recording):
-     *   Awaits the GPU result for THIS frame before returning.
-     *   No latency — results are frame-perfect for deterministic recording.
-     *
-     * @param {Float32Array} physX - particle X positions
-     * @param {Float32Array} physY - particle Y positions
-     * @param {Float32Array} tracerForces - Zel'dovich displacement forces (N*2 interleaved)
-     * @param {number} N - particle count
-     * @param {Object} params - { simW, simH, cellSize, gridW, gridH, effectiveGravity, doPhysics,
-     *                            searchRadius, maxDistSq, softeningLengthSq, shellCrossingRadiusSq }
-     * @param {boolean} [sync=false] - If true, await this frame's result (for recording)
-     * @returns {{ forces: Float32Array, colorDensities: Float32Array }|null}
-     */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     async compute(physX, physY, tracerForces, N, params, sync = false) {
         if (!this.available || !this.device) return null;
 
@@ -470,10 +464,10 @@ class GPUGravityCompute {
         const gridSize = gridW * gridH;
 
         try {
-            // Ensure buffers are large enough
+
             this._ensureCapacity(N, gridSize);
 
-            // --- Step 1: Collect previous frame's result (async mode) ---
+
             let returnResult = this._lastResult;
             if (!sync && this._pendingResult) {
                 try {
@@ -485,7 +479,7 @@ class GPUGravityCompute {
                 this._pendingResult = null;
             }
 
-            // --- Step 2: Build grid & upload data for this frame ---
+
             this._buildGrid(physX, physY, N, cellSize, gridW, gridH);
 
             const posData = this._positionsInterleaved;
@@ -517,7 +511,7 @@ class GPUGravityCompute {
             pv.setFloat32(44, shellCrossingRadiusSq, true);
             device.queue.writeBuffer(this.paramsBuffer, 0, paramsData);
 
-            // --- Step 3: Dispatch compute + copy to current staging buffer ---
+
             const currentStaging = this.stagingBuffers[this.stagingIndex];
             const currentDensStaging = this.densityStagingBuffers[this.stagingIndex];
             const outReadSize = N * 4 * 4;
@@ -548,7 +542,7 @@ class GPUGravityCompute {
             commandEncoder.copyBufferToBuffer(this.densityOutBuffer, 0, currentDensStaging, 0, densReadSize);
             device.queue.submit([commandEncoder.finish()]);
 
-            // --- Step 4: Readback ---
+
             const readbackPromise = Promise.all([
                 currentStaging.mapAsync(GPUMapMode.READ, 0, outReadSize).then(() => {
                     const data = new Float32Array(currentStaging.getMappedRange(0, outReadSize).slice(0));
@@ -563,17 +557,17 @@ class GPUGravityCompute {
             ]).then(([forces, colorDensities]) => ({ forces, colorDensities }))
               .catch(() => null);
 
-            // Flip staging buffer index
+
             this.stagingIndex = 1 - this.stagingIndex;
 
             if (sync) {
-                // SYNC MODE (recording): wait for this frame's result
+
                 const result = await readbackPromise;
                 this._lastResult = result;
                 this._pendingResult = null;
                 return result;
             } else {
-                // ASYNC MODE (live): store promise, return previous frame's result
+
                 this._pendingResult = readbackPromise;
                 return returnResult;
             }

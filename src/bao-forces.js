@@ -1,23 +1,23 @@
-/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-// --- Physics: Noise, Hashing, and BAO Displacement Field ---
 
-// --- HELPER: Fast Pseudo-Random Hash ---
+
+
+
+
+
+
+
+
+
+
+
+
 const hash = (x, y, s) => {
     const v = Math.sin(x * 12.9898 + y * 78.233 + s) * 43758.5453;
     return v - Math.floor(v);
 };
 
-// --- HELPER: 2D Value Noise ---
+
 const noise = (x, y, s) => {
     const i = Math.floor(x);
     const j = Math.floor(y);
@@ -32,7 +32,7 @@ const noise = (x, y, s) => {
     return (1 - uY) * ((1 - uX) * a + uX * b) + uY * ((1 - uX) * c + uX * d);
 };
 
-// --- HELPER: Cosmic Web Generator ---
+
 const getBackgroundForce = (x, y, seed) => {
      let dx = 0, dy = 0;
      let amp = 1.0;
@@ -52,9 +52,9 @@ const getBackgroundForce = (x, y, seed) => {
      return { x: dx, y: dy };
 };
 
-// --- HELPER: Compute BAO ring-only displacement (no background noise) ---
-// Returns displacements in the same units as the old computeTracerForces
-// BAO ring forces (center Gaussian + ring Gaussian), periodic boundary.
+
+
+
 const computeBaoRingsOnly = (initialTracers, centers, baoRadiusPx, count, simW, simH, omegaM = 0.3) => {
     const forces = new Float32Array(count * 2);
     const safeRadius = Math.max(1.0, baoRadiusPx);
@@ -104,23 +104,23 @@ const computeBaoRingsOnly = (initialTracers, centers, baoRadiusPx, count, simW, 
     return forces;
 };
 
-// --- HELPER: Compute BAO displacement field for a single panel ---
-// Hybrid mode: P(k) Zel'dovich background + BAO ring perturbations.
-// The P(k) part provides realistic cosmic web structure;
-// the BAO rings are added on top with the same amplitude as before.
+
+
+
+
 const computeTracerForces = (initialTracers, centers, baoRadiusPx, count, simW, simH, seed, omegaM = 0.3, boxSizeMpc = null) => {
-    // If boxSizeMpc is provided, use P(k) background + BAO rings;
-    // otherwise fall back to procedural noise (legacy path).
+
+
     if (boxSizeMpc !== null && typeof generatePkDisplacements === 'function') {
-        // P(k) Zel'dovich background (in pixel units, same convention)
+
         const pkDisp = generatePkDisplacements(initialTracers, count, simW, simH, omegaM, boxSizeMpc, seed);
-        // BAO ring perturbations only
+
         const baoRings = computeBaoRingsOnly(initialTracers, centers, baoRadiusPx, count, simW, simH, omegaM);
 
-        // Combined displacements in P(k) physical-pixel convention (rawScale = 1/120).
-        // BAO ring amplitudes (A_ring ~0.006) were designed for the old dispScale
-        // where rawScale = sqrt(25/N). Convert to pixel space by multiplying
-        // by the old effective scale: 120 * min(1, sqrt(25/N)).
+
+
+
+
         const numC = Math.max(1, centers.length);
         const baoPixelScale = DISP_SCALE_FACTOR * Math.min(1.0, Math.sqrt(25 / numC));
 
@@ -131,7 +131,7 @@ const computeTracerForces = (initialTracers, centers, baoRadiusPx, count, simW, 
         return combined;
     }
 
-    // Legacy fallback: procedural noise background + BAO rings
+
     const forces = new Float32Array(count * 2);
     const safeRadius = Math.max(1.0, baoRadiusPx);
     const backgroundForceAmp = 0.5;
@@ -181,7 +181,7 @@ const computeTracerForces = (initialTracers, centers, baoRadiusPx, count, simW, 
             }
         }
 
-        // Background: value noise, suppressed near BAO rings
+
         const noiseFactor = Math.max(0, 1.0 - maxInfluence);
         if (noiseFactor > 0.01) {
             const noise = getBackgroundForce(g.qx, g.qy, seed);

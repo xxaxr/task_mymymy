@@ -1,15 +1,15 @@
-﻿/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
+﻿
 
-// webgl-utils.js — WebGL shader compilation, program creation, and panel initialization
+
+
+
+
+
+
+
+
+
+
 
 const vsSource = `
     attribute vec2 a_position;
@@ -72,10 +72,10 @@ function createProgram(gl, vs, fs) {
     return program;
 }
 
-/**
- * Initialize a WebGL rendering context on a canvas element.
- * Returns { gl, program, buffers } or null on failure.
- */
+
+
+
+
 function setupPanelWebGL(canvas) {
     if (!canvas) return null;
     const gl = canvas.getContext('webgl', {

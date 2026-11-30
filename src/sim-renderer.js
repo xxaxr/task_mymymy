@@ -1,19 +1,19 @@
-﻿/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
+﻿
 
-// sim-renderer.js — Canvas2D overlay drawing functions for LSS visualization
 
-/**
- * Draw Voronoi / Void overlays on Canvas2D.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
 function drawVoidOverlay(ctx, data, opts) {
     const { tracersPerPanel, physX, physY, voidThreshold, showVoronoi, showVoids,
             SIM_W, SIM_H, voidCenterMode } = opts;
@@ -21,7 +21,7 @@ function drawVoidOverlay(ctx, data, opts) {
 
     const { polygons, densities, voidResults, boundarySegments, ghostPolygons } = data;
 
-    // Voronoi mesh lines (polygon edges, when polygons available)
+
     if (polygons.length > 0 && showVoronoi) {
         for (let i = 0; i < tracersPerPanel; i++) {
             const poly = polygons[i];
@@ -37,7 +37,7 @@ function drawVoidOverlay(ctx, data, opts) {
         }
     }
 
-    // Void coloring: always dot-based (color individual tracers, not whole cells)
+
     if (showVoids && voidResults) {
         const meanSpacing = Math.sqrt((SIM_W * SIM_H) / tracersPerPanel);
         const dotRadius = Math.max(1.0, meanSpacing * 0.55);
@@ -61,7 +61,7 @@ function drawVoidOverlay(ctx, data, opts) {
         if (lastColor) ctx.fill();
     }
 
-    // Void boundaries
+
     if (showVoids && boundarySegments) {
         ctx.beginPath();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
@@ -73,7 +73,7 @@ function drawVoidOverlay(ctx, data, opts) {
         ctx.stroke();
     }
 
-    // Void center markers
+
     if (showVoids && voidResults) {
         const { voidCentroids, voidMinCenters, numVoids, voidRadii } = voidResults;
         const useGeometric = voidCenterMode === 'geometric';
@@ -101,9 +101,9 @@ function drawVoidOverlay(ctx, data, opts) {
     }
 }
 
-/**
- * Draw BAO density field overlay (radial gradients around centers).
- */
+
+
+
 function drawDensityField(ctx, centers, baoRadiusPx, growthD, numCircles, SIM_W, SIM_H) {
     ctx.globalCompositeOperation = 'screen';
     centers.forEach(center => {
@@ -135,9 +135,9 @@ function drawDensityField(ctx, centers, baoRadiusPx, growthD, numCircles, SIM_W,
     ctx.globalCompositeOperation = 'source-over';
 }
 
-/**
- * Draw particle trails (history polylines or velocity vectors).
- */
+
+
+
 function drawTrails(ctx, opts) {
     const { physX, physY, initialTracers, tracerForces, tracerForces2, trailHistory,
             velocities, tracersPerPanel, trailPercentage, trailMode,
@@ -188,8 +188,8 @@ function drawTrails(ctx, opts) {
             }
         }
     } else {
-        // Velocity vectors — find max magnitude, then scale so longest = MAX_VEC_LEN
-        const MAX_VEC_LEN = 30; // pixels
+
+        const MAX_VEC_LEN = 30;
         let maxMag = 0;
         for (let k = 0; k < visibleCount; k++) {
             const vx = velocities[k * 2];
@@ -217,9 +217,9 @@ function drawTrails(ctx, opts) {
     ctx.stroke();
 }
 
-/**
- * Draw initial-position overlay (magenta dots).
- */
+
+
+
 function drawInitialOverlay(ctx, initialTracers, tracerForces, tracerForces2, tracersPerPanel, SIM_W, SIM_H, startDispScale, startDisp2Scale) {
     ctx.fillStyle = 'rgba(255, 0, 255, 0.3)';
     for (let i = 0; i < tracersPerPanel; i++) {
@@ -234,9 +234,9 @@ function drawInitialOverlay(ctx, initialTracers, tracerForces, tracerForces2, tr
     }
 }
 
-/**
- * Draw distance ruler overlay (dashed red line with Mpc label).
- */
+
+
+
 function drawRuler(ctx, start, current, pxPerMpc) {
     if (!start || !current) return;
     ctx.beginPath();
@@ -259,9 +259,9 @@ function drawRuler(ctx, start, current, pxPerMpc) {
     ctx.fillText(`${distMpc.toFixed(1)} Mpc`, midX, midY - 10);
 }
 
-/**
- * Wrap text into multiple lines constrained by maxWidth.
- */
+
+
+
 function wrapCanvasText(ctx, text, maxWidth) {
     const value = String(text || '');
     if (!value) return [''];
@@ -306,9 +306,9 @@ function wrapCanvasText(ctx, text, maxWidth) {
     return lines.length ? lines : [''];
 }
 
-/**
- * Draw void statistics legend box.
- */
+
+
+
 function drawVoidStats(ctx, voidResults, voidThreshold, minVoidRadius, pxPerMpc, SIM_W, SIM_H, dict) {
     if (!voidResults || voidResults.numVoids <= 0) return;
     const d = dict || {};
@@ -377,9 +377,9 @@ function drawVoidStats(ctx, voidResults, voidThreshold, minVoidRadius, pxPerMpc,
     }
 }
 
-/**
- * Draw comoving scale bar.
- */
+
+
+
 function drawScaleBar(ctx, pxPerMpc, SIM_H, isSidebarCollapsed, isB, dict) {
     const d = dict || {};
     const possibleSteps = [50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000];
@@ -404,9 +404,9 @@ function drawScaleBar(ctx, pxPerMpc, SIM_H, isSidebarCollapsed, isB, dict) {
     ctx.fillText(d.comovingCoords, scaleX + (scaleBarPx / 2), scaleY + 18);
 }
 
-/**
- * Draw split-screen panel info box (cosmology params, redshift, age, BAO scale).
- */
+
+
+
 function drawPanelInfoBox(ctx, opts) {
     const { currentZ, pOm, pOl, pW0, pWa, pCosmoMode, pBaoRadiusMpc,
             isB, cWidth, cHeight, dict } = opts;
@@ -537,17 +537,17 @@ function drawPanelInfoBox(ctx, opts) {
     ctx.restore();
 }
 
-/* ====================================================================
- * Measured Power Spectrum P(k)
- * ====================================================================
- * CIC mass assignment → 2D FFT → radial binning in k-space.
- * Handles rectangular (non-square) boxes and periodic boundary conditions.
- * Returns { kBins: Float64Array, pkBins: Float64Array, numBins: int }.
- */
 
-// Cooley-Tukey radix-2 FFT (in-place, interleaved real/imag)
+
+
+
+
+
+
+
+
 function _fft1d(re, im, n, invert) {
-    // Bit-reversal permutation
+
     for (let i = 1, j = 0; i < n; i++) {
         let bit = n >> 1;
         for (; j & bit; bit >>= 1) j ^= bit;
@@ -582,28 +582,28 @@ function _fft1d(re, im, n, invert) {
     }
 }
 
-/**
- * Bluestein's FFT for arbitrary-length DFT.
- * Wraps any size-N DFT into three radix-2 FFTs of size M (next pow2 ≥ 2N-1).
- * Falls through to _fft1d for power-of-2 input.
- * Precomputed chirp tables and work arrays are cached per N.
- */
+
+
+
+
+
+
 const _bsCache = new Map();
 
 function _fft_any(re, im, n, invert) {
-    // Power-of-2: fast radix-2 path
+
     if ((n & (n - 1)) === 0) {
         _fft1d(re, im, n, invert);
         return;
     }
 
-    // Get or build cached tables for this size
+
     let c = _bsCache.get(n);
     if (!c) {
         let M = 1;
         while (M < 2 * n - 1) M <<= 1;
 
-        // Chirp: cos(π k²/N) and sin(π k²/N)
+
         const cc = new Float64Array(n);
         const cs = new Float64Array(n);
         for (let k = 0; k < n; k++) {
@@ -612,8 +612,8 @@ function _fft_any(re, im, n, invert) {
             cs[k] = Math.sin(a);
         }
 
-        // Forward b-sequence: b[m] = conj(α_m) = (cc, +cs)
-        // wrapped for circular convolution of length M
+
+
         const bfRe = new Float64Array(M);
         const bfIm = new Float64Array(M);
         bfRe[0] = cc[0]; bfIm[0] = cs[0];
@@ -623,7 +623,7 @@ function _fft_any(re, im, n, invert) {
         }
         _fft1d(bfRe, bfIm, M, false);
 
-        // Inverse b-sequence: b[m] = α_m = (cc, -cs)
+
         const biRe = new Float64Array(M);
         const biIm = new Float64Array(M);
         biRe[0] = cc[0]; biIm[0] = -cs[0];
@@ -642,8 +642,8 @@ function _fft_any(re, im, n, invert) {
     const bRe = invert ? c.biRe : c.bfRe;
     const bIm = invert ? c.biIm : c.bfIm;
 
-    // Step 1: a[j] = x[j] · chirpFactor[j]
-    // Forward: chirpFactor = α = (cc, -cs);  Inverse: chirpFactor = conj(α) = (cc, +cs)
+
+
     wRe.fill(0); wIm.fill(0);
     if (!invert) {
         for (let j = 0; j < n; j++) {
@@ -657,20 +657,20 @@ function _fft_any(re, im, n, invert) {
         }
     }
 
-    // Step 2: FFT(a)
+
     _fft1d(wRe, wIm, M, false);
 
-    // Step 3: Pointwise multiply by precomputed FFT(b)
+
     for (let k = 0; k < M; k++) {
         const tr = wRe[k] * bRe[k] - wIm[k] * bIm[k];
         const ti = wRe[k] * bIm[k] + wIm[k] * bRe[k];
         wRe[k] = tr; wIm[k] = ti;
     }
 
-    // Step 4: IFFT (radix-2, M is always power-of-2)
+
     _fft1d(wRe, wIm, M, true);
 
-    // Step 5: X[k] = chirpFactor[k] · conv[k]
+
     if (!invert) {
         for (let k = 0; k < n; k++) {
             re[k] = wRe[k] * cc[k] + wIm[k] * cs[k];
@@ -684,8 +684,8 @@ function _fft_any(re, im, n, invert) {
     }
 }
 
-// Throttle/cache for P(k) computation (expensive FFT) — per-panel
-const _pkCaches = {};   // keyed by panelId
+
+const _pkCaches = {};
 const _pkCacheTimes = {};
 const _PK_THROTTLE_MS = 500;
 
@@ -694,27 +694,27 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
     const now = performance.now();
     if (_pkCaches[panelId] && (now - _pkCacheTimes[panelId]) < _PK_THROTTLE_MS) return _pkCaches[panelId];
 
-    // Grid: cells are exactly square in pixel space.
-    // Longer axis gets maxCells; shorter axis scales proportionally (any integer).
-    // Bluestein FFT handles non-power-of-2 sizes.
+
+
+
     const maxCells = 512;
     const longerPx = Math.max(SIM_W, SIM_H);
     const cellPx = Math.max(1, longerPx / maxCells);
     const NX = Math.max(64, Math.round(SIM_W / cellPx));
     const NY = Math.max(64, Math.round(SIM_H / cellPx));
 
-    // Physical box size in Mpc/h for each axis (h = 0.674)
-    // pxPerMpc is in px/Mpc, so Lx is in Mpc. Multiply by h to get Mpc/h
-    // so k comes out in h/Mpc and P(k) in (Mpc/h)² — standard convention.
+
+
+
     const h = PLANCK_H;
     const LxMpc = (SIM_W / pxPerMpc) * h;
     const LyMpc = (SIM_H / pxPerMpc) * h;
 
-    // Interlacing for Nyquist Aliasing Suppression
-    // Reference: Sefusatti et al. 2016 (arXiv:1512.07295)
-    // To suppress aliasing at high k, we use two CIC grids shifted by half
-    // a cell, FFT both, and combine them with a phase shift (Eq. 33).
-    // CIC mass assignment (periodic)
+
+
+
+
+
     const grid1 = new Float64Array(NX * NY);
     const grid2 = new Float64Array(NX * NY);
     const cellWPx = SIM_W / NX;
@@ -722,7 +722,7 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
     const meanDensity = N / (NX * NY);
 
     for (let i = 0; i < N; i++) {
-        // First grid (standard)
+
         const gx1 = physX[i] / cellWPx - 0.5;
         const gy1 = physY[i] / cellHPx - 0.5;
         const ix1 = Math.floor(gx1);
@@ -740,7 +740,7 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
         grid1[iy1_1 * NX + ix1_0] += (1 - dx1) * dy1;
         grid1[iy1_1 * NX + ix1_1] += dx1 * dy1;
 
-        // Second grid (shifted by 0.5 cells)
+
         const gx2 = gx1 + 0.5;
         const gy2 = gy1 + 0.5;
         const ix2 = Math.floor(gx2);
@@ -759,13 +759,13 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
         grid2[iy2_1 * NX + ix2_1] += dx2 * dy2;
     }
 
-    // Convert to overdensity δ = ρ/ρ̄ - 1
+
     for (let i = 0; i < NX * NY; i++) {
         grid1[i] = grid1[i] / meanDensity - 1.0;
         grid2[i] = grid2[i] / meanDensity - 1.0;
     }
 
-    // 2D FFTs: row-by-row, then column-by-column for both grids
+
     const re1 = new Float64Array(NX * NY);
     const im1 = new Float64Array(NX * NY);
     const re2 = new Float64Array(NX * NY);
@@ -776,48 +776,48 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
         re2[i] = grid2[i];
     }
 
-    // Row FFTs (NX may be non-power-of-2 → Bluestein)
+
     const rowRe = new Float64Array(NX);
     const rowIm = new Float64Array(NX);
     for (let y = 0; y < NY; y++) {
         const off = y * NX;
 
-        // Grid 1
+
         for (let x = 0; x < NX; x++) { rowRe[x] = re1[off + x]; rowIm[x] = 0; }
         _fft_any(rowRe, rowIm, NX, false);
         for (let x = 0; x < NX; x++) { re1[off + x] = rowRe[x]; im1[off + x] = rowIm[x]; }
 
-        // Grid 2
+
         for (let x = 0; x < NX; x++) { rowRe[x] = re2[off + x]; rowIm[x] = 0; }
         _fft_any(rowRe, rowIm, NX, false);
         for (let x = 0; x < NX; x++) { re2[off + x] = rowRe[x]; im2[off + x] = rowIm[x]; }
     }
 
-    // Column FFTs (NY may be non-power-of-2 → Bluestein)
+
     const colRe = new Float64Array(NY);
     const colIm = new Float64Array(NY);
     for (let x = 0; x < NX; x++) {
-        // Grid 1
+
         for (let y = 0; y < NY; y++) { colRe[y] = re1[y * NX + x]; colIm[y] = im1[y * NX + x]; }
         _fft_any(colRe, colIm, NY, false);
         for (let y = 0; y < NY; y++) { re1[y * NX + x] = colRe[y]; im1[y * NX + x] = colIm[y]; }
 
-        // Grid 2
+
         for (let y = 0; y < NY; y++) { colRe[y] = re2[y * NX + x]; colIm[y] = im2[y * NX + x]; }
         _fft_any(colRe, colIm, NY, false);
         for (let y = 0; y < NY; y++) { re2[y * NX + x] = colRe[y]; im2[y * NX + x] = colIm[y]; }
     }
 
-    // Compute |δ(k)|² and CIC deconvolution, then bin radially
-    // k-space: kx = 2πn / Lx, ky = 2πm / Ly
+
+
     const dkx = 2 * Math.PI / LxMpc;
     const dky = 2 * Math.PI / LyMpc;
-    const kNyqX = Math.PI * NX / LxMpc; // Nyquist in x
-    const kNyqY = Math.PI * NY / LyMpc; // Nyquist in y
-    const kMax = Math.min(kNyqX, kNyqY); // conservative max k
-    const kMin = Math.max(dkx, dky); // fundamental mode
+    const kNyqX = Math.PI * NX / LxMpc;
+    const kNyqY = Math.PI * NY / LyMpc;
+    const kMax = Math.min(kNyqX, kNyqY);
+    const kMin = Math.max(dkx, dky);
 
-    // Logarithmic binning
+
     const numBins = 40;
     const logKMin = Math.log10(kMin);
     const logKMax = Math.log10(kMax);
@@ -829,19 +829,19 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
     const norm = (LxMpc * LyMpc) / (NX * NY * NX * NY);
 
     for (let yi = 0; yi < NY; yi++) {
-        // ky: FFT index to physical k
+
         const ny = yi <= NY / 2 ? yi : yi - NY;
         const ky = ny * dky;
 
         for (let xi = 0; xi < NX; xi++) {
-            if (xi === 0 && yi === 0) continue; // skip DC mode
+            if (xi === 0 && yi === 0) continue;
 
             const nx = xi <= NX / 2 ? xi : xi - NX;
             const kx = nx * dkx;
             const kMag = Math.sqrt(kx * kx + ky * ky);
             if (kMag >= kMax || kMag < kMin) continue;
 
-            // CIC window deconvolution: W(k) = sinc(kx Lx/2NX) * sinc(ky Ly/2NY)
+
             const sx = (nx === 0) ? 1.0 : Math.sin(Math.PI * nx / NX) / (Math.PI * nx / NX);
             const sy = (ny === 0) ? 1.0 : Math.sin(Math.PI * ny / NY) / (Math.PI * ny / NY);
             const W2 = sx * sx * sy * sy;
@@ -849,16 +849,16 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
 
             const idx = yi * NX + xi;
 
-            // Interlacing phase shift: un-shift the second grid by e^(-i*θ)
+
             const theta = -Math.PI * (nx / NX + ny / NY);
             const cosTheta = Math.cos(theta);
             const sinTheta = Math.sin(theta);
 
-            // Apply rotation: (r2 + i*i2) * (cos + i*sin)
+
             const r2_shift = re2[idx] * cosTheta - im2[idx] * sinTheta;
             const i2_shift = re2[idx] * sinTheta + im2[idx] * cosTheta;
 
-            // Average the two grids: δ_int = 0.5 * (δ_1 + δ_2 * e^(-iθ))
+
             const re_int = 0.5 * (re1[idx] + r2_shift);
             const im_int = 0.5 * (im1[idx] + i2_shift);
 
@@ -873,7 +873,7 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
         }
     }
 
-    // Average P(k) in each bin
+
     const kBins = new Float64Array(numBins);
     const pkBins = new Float64Array(numBins);
     for (let b = 0; b < numBins; b++) {
@@ -887,12 +887,12 @@ function computePowerSpectrum(physX, physY, N, SIM_W, SIM_H, pxPerMpc, panelId) 
     return result;
 }
 
-/**
- * Compute and draw statistics charts:
- *   - P(k) mode + correlation: Measured Power Spectrum P(k)
- *   - BAO mode + correlation: 2-Pt Correlation Function ξ(r)
- *   - Void profile: stacked/median density profile
- */
+
+
+
+
+
+
 function drawStatsChart(ctx, opts) {
     const { showCorrelation, showVoidProfile, showDensityPDF, physX, physY, tracersPerPanel,
             centers, pBaoRadiusPx, pBaoRadiusMpc, pxPerMpc, SIM_W, SIM_H,
@@ -903,11 +903,11 @@ function drawStatsChart(ctx, opts) {
     if (!showCorrelation && !showVoidProfile && !showDensityPDF) return;
     if (showVoidProfile && !voronoiData) return;
 
-    // ========== Density histogram (self-contained, early-return) ==========
+
     if (showDensityPDF) {
         if (!smoothedDensities || !meanDensity || meanDensity <= 0) return;
 
-        // Compute density contrast δ = ρ/ρ̅ − 1 for each tracer
+
         const N = tracersPerPanel;
         let deltaMin = Infinity, deltaMax = -Infinity;
         for (let i = 0; i < N; i++) {
@@ -916,25 +916,25 @@ function drawStatsChart(ctx, opts) {
             if (d > deltaMax) deltaMax = d;
         }
 
-        // Dynamic x-axis: always starts at -1, upper bound is max(2, δ_max * 1.05)
-        // Dynamic x-axis: always starts at -1, upper bound is at least 2
+
+
         const xMin = -1;
         let targetMax = Math.max(2, deltaMax * 1.05);
 
-        // 1. Calculate the fundamental discrete step size of your density grid
+
         const quantum = 1.0 / meanDensity;
 
-        // 2. Define your ideal step size in delta
+
         const targetStepSize = 0.2;
 
-        // 3. Find the exact integer multiple of 'quantum' that is closest to 0.1
+
         let multiplier = Math.max(1, Math.round(targetStepSize / quantum));
 
-        // 4. Set the final anti-aliased bin width
+
         const binWidth = quantum * multiplier;
         const numBins = Math.ceil((targetMax - xMin) / binWidth);
 
-        // 5. Adjust xMax so the axis perfectly aligns
+
         const xMax = xMin + numBins * binWidth;
 
         const histCounts = new Float32Array(numBins);
@@ -947,33 +947,33 @@ function drawStatsChart(ctx, opts) {
             histCounts[b]++;
         }
 
-        // Find max count for normalization
+
         let histMax = 0;
         for (let b = 0; b < numBins; b++) {
             if (histCounts[b] > histMax) histMax = histCounts[b];
         }
         if (histMax === 0) return;
 
-        // Chart dimensions (same as other charts)
+
         const plotW = 390;
         const plotH = 210;
         const plotX = SIM_W - plotW - 20;
         const plotY = SIM_H - plotH - 60;
 
-        // Margins inside chart box
+
         const mL = 12, mR = 12, mT = 28, mB = 32;
         const areaW = plotW - mL - mR;
         const areaH = plotH - mT - mB;
         const areaX = plotX + mL;
         const areaY = plotY + mT;
 
-        // Background
+
         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
         ctx.fillRect(plotX, plotY, plotW, plotH);
         ctx.strokeStyle = 'rgba(255,255,255,0.2)';
         ctx.strokeRect(plotX, plotY, plotW, plotH);
 
-        // Draw bars (no gap between bars for a clean, contiguous look)
+
         const barW = areaW / numBins;
         for (let b = 0; b < numBins; b++) {
             if (histCounts[b] === 0) continue;
@@ -983,13 +983,13 @@ function drawStatsChart(ctx, opts) {
             const bxNext = Math.round(areaX + (b + 1) * barW);
             const by = areaY + areaH - barH;
 
-            // Color: teal gradient based on bar height
+
             const alpha = 0.45 + frac * 0.45;
             ctx.fillStyle = `rgba(52, 211, 153, ${alpha})`;
             ctx.fillRect(bx, by, bxNext - bx, barH);
         }
 
-        // δ = 0 reference line (ρ = ρ̅)
+
         const zeroFrac = (0 - xMin) / (xMax - xMin);
         if (zeroFrac > 0 && zeroFrac < 1) {
             const zeroX = areaX + zeroFrac * areaW;
@@ -1001,28 +1001,28 @@ function drawStatsChart(ctx, opts) {
             ctx.lineTo(zeroX, areaY + areaH);
             ctx.stroke();
             ctx.setLineDash([]);
-            // Label
+
             ctx.fillStyle = '#e2e8f0';
             ctx.font = 'bold 13px Inter';
             ctx.textAlign = 'center';
             ctx.fillText(d.meanDensitySymbol || 'ρ̅', zeroX, areaY - 4);
         }
 
-        // X-axis tick marks and labels
+
         ctx.strokeStyle = 'rgba(255,255,255,0.2)';
         ctx.fillStyle = '#94a3b8';
         ctx.font = '11px Inter';
         ctx.textAlign = 'center';
         ctx.lineWidth = 1;
 
-        // ALWAYS draw the -1 tick and label at the very beginning
+
         ctx.beginPath();
         ctx.moveTo(areaX, areaY + areaH);
         ctx.lineTo(areaX, areaY + areaH + 4);
         ctx.stroke();
         ctx.fillText(d.minusOneTick || '-1', areaX, areaY + areaH + 14);
 
-        // Determine tick step based on range
+
         const xRange = xMax - xMin;
         let tickStep = 1;
         if (xRange > 20) tickStep = 5;
@@ -1039,7 +1039,7 @@ function drawStatsChart(ctx, opts) {
             ctx.moveTo(tx, areaY + areaH);
             ctx.lineTo(tx, areaY + areaH + 4);
             ctx.stroke();
-            // Skip label at 0 (already has ρ̅ label)
+
             if (Math.abs(v) > tickStep * 0.1) {
                 ctx.fillStyle = '#94a3b8';
                 const label = Number.isInteger(v) ? String(v) : v.toFixed(1);
@@ -1047,13 +1047,13 @@ function drawStatsChart(ctx, opts) {
             }
         }
 
-        // X-axis label
+
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 14px Inter';
         ctx.textAlign = 'center';
         ctx.fillText(d.densityContrastLabel, areaX + areaW / 2, areaY + areaH + 28);
 
-        // Title
+
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 14px Inter';
         ctx.textAlign = 'right';
@@ -1065,17 +1065,17 @@ function drawStatsChart(ctx, opts) {
     const binSize = 8;
     const isPkMode = initMode === 'pk';
 
-    // Spatial hash for pair counting (correlation) or void profiles
+
     let sgW = 0, sgH = 0, cellW = 0, cellH = 0;
     let sHead = null, sNext = null;
-    // Spatial hash is needed for:
-    //  - BAO mode correlation (pair counting)
-    //  - Void profiles (both modes)
-    // P(k) mode correlation uses FFT-based power spectrum instead.
+
+
+
+
     const needSpatialHash = (showCorrelation && !isPkMode) || showVoidProfile;
     if (needSpatialHash) {
-        // Use fine cells (~50px) for both correlation and void profiles.
-        // The search loop dynamically extends to however many cells are needed.
+
+
         const HASH_TARGET_CELL = 50;
         sgW = Math.max(3, Math.floor(SIM_W / HASH_TARGET_CELL));
         sgH = Math.max(3, Math.floor(SIM_H / HASH_TARGET_CELL));
@@ -1112,18 +1112,18 @@ function drawStatsChart(ctx, opts) {
     let plotYMin = 0;
     let totalVoidsUsed = 0;
 
-    // Extra state for P(k) power spectrum log-log chart
+
     let isPkChart = false;
     let pkData = null;
 
     if (showCorrelation && isPkMode) {
-        // --- P(k) mode: Measured Power Spectrum via FFT ---
+
         pkData = computePowerSpectrum(physX, physY, tracersPerPanel, SIM_W, SIM_H, pxPerMpc, panelId);
         isPkChart = true;
         title = rsdActive ? (d.powerSpectrumRsd || d.powerSpectrum) : d.powerSpectrum;
     } else if (showCorrelation) {
-        // --- BAO mode: Pair-counting ξ(r) ---
-        // Full range [0, 1.5]×R_bao with search to 1.7×R_bao
+
+
         const halfBox = Math.min(SIM_W, SIM_H) * 0.5;
         const maxBaoSearch = pBaoRadiusPx * 1.7;
         const calcMaxDist = Math.min(maxBaoSearch, halfBox);
@@ -1141,8 +1141,8 @@ function drawStatsChart(ctx, opts) {
         if (gpuCorrHistogram && gpuCorrHistogram.length >= numBins) {
             for (let b = 0; b < numBins; b++) bins[b] = gpuCorrHistogram[b];
         } else {
-            // Dynamic search neighborhood: however many cells needed for calcMaxDist,
-            // capped to avoid double-counting across periodic boundaries.
+
+
             const corrNCellsX = Math.min(Math.ceil(calcMaxDist / cellW), Math.floor((sgW - 1) / 2));
             const corrNCellsY = Math.min(Math.ceil(calcMaxDist / cellH), Math.floor((sgH - 1) / 2));
             for (let c of centers) {
@@ -1178,13 +1178,13 @@ function drawStatsChart(ctx, opts) {
             }
         }
 
-        // Normalize by annular area; compute min/max over display range
+
         for (let b = 1; b < numBins; b++) {
             const r = b * binSize;
             const area = 2 * Math.PI * r * binSize;
             counts[b] = bins[b] / area;
         }
-        // Compute y-range over the plotted bins
+
         minVal = Infinity;
         maxVal = -Infinity;
         for (let b = Math.max(1, plotStartBin); b < plotStartBin + numPlotBins; b++) {
@@ -1222,8 +1222,8 @@ function drawStatsChart(ctx, opts) {
         for (let i = 1; i <= numVoids; i++) {
             const reff = voidRadii[i];
             if (reff < 5) continue;
-            // Skip voids whose search radius exceeds half the box — periodic
-            // images overlap and the profile is undefined.
+
+
             const searchR = reff * maxR;
             if (searchR > Math.min(SIM_W, SIM_H) * 0.5) continue;
             validCount++;
@@ -1237,7 +1237,7 @@ function drawStatsChart(ctx, opts) {
 
             const centerGx = Math.floor(cx / cellW);
             const centerGy = Math.floor(cy / cellH);
-            // Determine how many hash cells to search; cap to avoid double-counting
+
             const nCellsX = Math.min(Math.ceil(searchR / cellW), Math.floor((sgW - 1) / 2));
             const nCellsY = Math.min(Math.ceil(searchR / cellH), Math.floor((sgH - 1) / 2));
 
@@ -1247,7 +1247,7 @@ function drawStatsChart(ctx, opts) {
                     const rawTy = centerGy + dyC;
                     const tx = ((rawTx % sgW) + sgW) % sgW;
                     const ty = ((rawTy % sgH) + sgH) % sgH;
-                    // Periodic image shift: how many box-widths did wrapping move us?
+
                     const shiftX = (rawTx - tx) / sgW * SIM_W;
                     const shiftY = (rawTy - ty) / sgH * SIM_H;
 
@@ -1318,7 +1318,7 @@ function drawStatsChart(ctx, opts) {
 
     if (!counts && !isPkChart) return;
 
-    // --- Chart rendering ---
+
     const plotW = 390;
     const plotH = 210;
     const plotX = SIM_W - plotW - 20;
@@ -1329,11 +1329,11 @@ function drawStatsChart(ctx, opts) {
     ctx.strokeStyle = 'rgba(255,255,255,0.2)';
     ctx.strokeRect(plotX, plotY, plotW, plotH);
 
-    // ========== P(k) log-log chart ==========
+
     if (isPkChart && pkData && pkData.numBins > 0) {
         const { kBins, pkBins, numBins: nBins } = pkData;
 
-        // Collect valid bins (positive k and P)
+
         const validK = [], validP = [];
         for (let i = 0; i < nBins; i++) {
             if (kBins[i] > 0 && pkBins[i] > 0) {
@@ -1343,7 +1343,7 @@ function drawStatsChart(ctx, opts) {
         }
         if (validK.length < 2) return;
 
-        // Log ranges
+
         const logK = validK.map(v => Math.log10(v));
         const logP = validP.map(v => Math.log10(v));
 
@@ -1352,7 +1352,7 @@ function drawStatsChart(ctx, opts) {
         let logPMin = Math.min(...logP);
         let logPMax = Math.max(...logP);
 
-        // Add padding
+
         const kPad = (logKMax - logKMin) * 0.05 || 0.1;
         const pPad = (logPMax - logPMin) * 0.08 || 0.1;
         logKMin -= kPad;
@@ -1363,24 +1363,24 @@ function drawStatsChart(ctx, opts) {
         const kRange = logKMax - logKMin || 1;
         const pRange = logPMax - logPMin || 1;
 
-        // Plot area margins within the chart box
+
         const mL = 52, mR = 12, mT = 28, mB = 36;
         const areaW = plotW - mL - mR;
         const areaH = plotH - mT - mB;
         const areaX = plotX + mL;
         const areaY = plotY + mT;
 
-        // Helper: data → pixel
+
         const toPixX = (lk) => areaX + ((lk - logKMin) / kRange) * areaW;
         const toPixY = (lp) => areaY + areaH - ((lp - logPMin) / pRange) * areaH;
 
-        // Gridlines
+
         ctx.strokeStyle = 'rgba(255,255,255,0.08)';
         ctx.lineWidth = 1;
         ctx.font = '10px Inter';
         ctx.fillStyle = '#94a3b8';
 
-        // Y-axis gridlines (log10 P)
+
         ctx.textAlign = 'right';
         const yStep = Math.max(1, Math.ceil(pRange / 5));
         const yStart = Math.floor(logPMin);
@@ -1393,13 +1393,13 @@ function drawStatsChart(ctx, opts) {
             ctx.stroke();
             ctx.fillStyle = '#94a3b8';
             ctx.fillText('10' , areaX - 18, py + 3);
-            // Superscript exponent
+
             ctx.font = '8px Inter';
             ctx.fillText(String(v), areaX - 6, py - 2);
             ctx.font = '10px Inter';
         }
 
-        // X-axis gridlines (log10 k)
+
         ctx.textAlign = 'center';
         const xStep = Math.max(0.5, Math.ceil(kRange / 5 * 2) / 2);
         const xStart = Math.ceil(logKMin / xStep) * xStep;
@@ -1411,7 +1411,7 @@ function drawStatsChart(ctx, opts) {
             ctx.moveTo(px, areaY);
             ctx.lineTo(px, areaY + areaH);
             ctx.stroke();
-            // Tick label
+
             ctx.fillStyle = '#94a3b8';
             const kVal = Math.pow(10, v);
             let label;
@@ -1421,7 +1421,7 @@ function drawStatsChart(ctx, opts) {
             ctx.fillText(label, px, areaY + areaH + 12);
         }
 
-        // Data line
+
         ctx.beginPath();
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2;
@@ -1433,7 +1433,7 @@ function drawStatsChart(ctx, opts) {
         }
         ctx.stroke();
 
-        // Data points
+
         ctx.fillStyle = '#38bdf8';
         for (let i = 0; i < validK.length; i++) {
             const px = toPixX(logK[i]);
@@ -1443,13 +1443,13 @@ function drawStatsChart(ctx, opts) {
             ctx.fill();
         }
 
-        // Title
+
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 14px Inter';
         ctx.textAlign = 'right';
         ctx.fillText(title, plotX + plotW - 5, plotY + 18);
 
-        // Axis labels
+
         ctx.fillStyle = '#64748b';
         ctx.font = '12px Inter';
         ctx.textAlign = 'center';
@@ -1462,10 +1462,10 @@ function drawStatsChart(ctx, opts) {
         ctx.fillText(d.pkAxisLabel, 0, 0);
         ctx.restore();
 
-        return; // P(k) chart is done
+        return;
     }
 
-    // ========== Linear chart (ξ(r) and void profile) ==========
+
 
     const drawProfileLine = (dataArr, color) => {
         ctx.beginPath();
@@ -1486,7 +1486,7 @@ function drawStatsChart(ctx, opts) {
         ctx.stroke();
     };
 
-    // Mean density line (rho/rho_bar = 1) for void profile
+
     if (showMeanLine) {
         const y1 = plotY + plotH - (1.0 / plotYMax * plotH * 0.8) - 15;
         ctx.strokeStyle = 'rgba(255,255,255,0.3)';
@@ -1504,7 +1504,7 @@ function drawStatsChart(ctx, opts) {
         ctx.fillText(d.meanLineValue, plotX + 4, y1 + 4);
     }
 
-    // R_eff reference line
+
     if (showReffLine) {
         const x1 = plotX + (1.0 / 2.0) * plotW;
         ctx.strokeStyle = 'rgba(255,255,255,0.3)';
@@ -1518,7 +1518,7 @@ function drawStatsChart(ctx, opts) {
 
     drawProfileLine(counts, '#fbbf24');
 
-    // Title
+
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 14px Inter';
     ctx.textAlign = 'right';
@@ -1533,13 +1533,13 @@ function drawStatsChart(ctx, opts) {
 
     const axisY = plotY + plotH - 5;
 
-    // Y-axis gridlines and labels
+
     ctx.textAlign = 'left';
     ctx.font = '10px Inter';
     ctx.fillStyle = '#94a3b8';
 
     if (showVoidProfile) {
-        // Void profile: fixed gridlines at 0.0, 0.5, 1.0, ...
+
         for (let v = 0.0; v < plotYMax; v += 0.5) {
             const normY = v / plotYMax;
             const y = plotY + plotH - (normY * plotH * 0.8) - 15;
@@ -1555,10 +1555,10 @@ function drawStatsChart(ctx, opts) {
             }
         }
     } else if (showCorrelation) {
-        // Correlation: no y-axis gridlines (clean look)
+
     }
 
-    // X-axis label
+
     if (!showVoidProfile) {
         ctx.fillStyle = '#64748b';
         ctx.font = '12px Inter';
@@ -1577,7 +1577,7 @@ function drawStatsChart(ctx, opts) {
         ctx.fillText("eff", labelX + w1 / 2 - 2, labelY + 5);
     }
 
-    // X-axis tick marks
+
     if (showVoidProfile) {
         ctx.strokeStyle = 'rgba(255,255,255,0.2)';
         ctx.textAlign = 'center';
@@ -1597,7 +1597,7 @@ function drawStatsChart(ctx, opts) {
             ctx.fillText(txt, tx, axisY);
         }
     } else {
-        // X-axis labels for correlation chart
+
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '10px Inter';
         const xMinLabelMpc = Math.round(plotStartBin * binSize / pxPerMpc);
@@ -1607,11 +1607,11 @@ function drawStatsChart(ctx, opts) {
         ctx.fillText(xMaxLabel, plotX + plotW - 5, axisY);
     }
 
-    // BAO reference line
+
     if (showBAOLine) {
-        // Map BAO radius into chart x coordinate
-        // BAO mode: chart spans [0, 1.5*R_bao]
-        // P(k) mode: chart spans [0.5*R_bao, 1.5*R_bao]
+
+
+
         const plotBinMin = plotStartBin * binSize;
         const plotBinMax = (plotStartBin + numPlotBins) * binSize;
         const baoFrac = (pBaoRadiusPx - plotBinMin) / (plotBinMax - plotBinMin);

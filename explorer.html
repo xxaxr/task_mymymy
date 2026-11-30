@@ -1,20 +1,20 @@
-<!--
-Cosmic Web Explorer
-A real-time cosmological visualization tool.
-Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
 
-This tool is shared for educational and research purposes. It is provided
-"as-is," without any warranty of any kind.
- For full license terms and citation instructions, please visit:
-https://github.com/nicosmo/cosmic_web_explorer
--->
+
+
+
+
+
+
+
+
+
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cosmic Web Explorer</title>
+    <title>宇宙网模拟演示 · 交互式可视化</title>
     <link rel="icon" type="image/x-icon" href="favicons/favicon.ico">
     <link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon-32x32.png">
@@ -45,12 +45,10 @@ https://github.com/nicosmo/cosmic_web_explorer
     <script src="src/ui-components.js"></script>
     <script>document.write('<scr'+'ipt src="src/recorder.js?t='+Date.now()+'"><\/scr'+'ipt>')</script>
     <script src="src/i18n.js"></script>
-    <script data-goatcounter="https://nicosmo.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0f172a;font-family:sans-serif;"><div style="text-align:center;color:#94a3b8;"><div style="font-size:1.4rem;font-weight:600;color:#f1f5f9;margin-bottom:0.5rem;">Cosmic Web Explorer</div><div style="color:#60a5fa;font-size:0.95rem;letter-spacing:0.05em;">Loading&#8230;</div></div></div></div>
+    <div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0f172a;font-family:sans-serif;"><div style="text-align:center;color:#94a3b8;"><div style="font-size:1.4rem;font-weight:600;color:#f1f5f9;margin-bottom:0.5rem;">宇宙网模拟演示</div><div style="color:#60a5fa;font-size:0.95rem;letter-spacing:0.05em;">加载中&#8230;</div></div></div></div>
 
     <script src="src/startup-guard.js"></script>
 
@@ -71,10 +69,10 @@ https://github.com/nicosmo/cosmic_web_explorer
                 const allPoints = [];
                 const ghostToReal = new Map();
 
-                // Real particles
+
                 for (let i = 0; i < N; i++) allPoints.push([physX[i], physY[i]]);
 
-                // Ghost particles for periodic boundaries
+
                 for (let i = 0; i < N; i++) {
                     const x = physX[i], y = physY[i];
                     const nearL = x < bufferX, nearR = x > width - bufferX;
@@ -95,7 +93,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 const cellAreas = new Float32Array(N);
                 const meanArea = (width * height) / N;
 
-                // Only send polygons if N is manageable (at high N, cells are too small to see)
+
                 const skipPolygons = N > 250000;
                 const polygons = [];
 
@@ -119,10 +117,10 @@ https://github.com/nicosmo/cosmic_web_explorer
 
                 let voidResults = null;
                 const boundarySegments = [];
-                const ghostPolygons = []; // Store ghost cells visible on screen
+                const ghostPolygons = [];
 
                 if (showVoids) {
-                    // --- GHOST CELL EXTRACTION (skip at high N — cells too small to draw) ---
+
                     if (!skipPolygons) {
                         for (let i = N; i < allPoints.length; i++) {
                             const cell = voronoi.cellPolygon(i);
@@ -155,7 +153,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         }
                     }
 
-                    // --- VOID FINDING ---
+
                     const isLocalMinimum = new Array(N).fill(false);
                     for (let i = 0; i < N; i++) {
                         let isMin = true;
@@ -199,8 +197,8 @@ https://github.com/nicosmo/cosmic_web_explorer
                         }
                     }
 
-                    // BFS second pass: propagate into remaining unassigned cells
-                    // (handles equal-density plateaus missed by single-pass watershed)
+
+
                     const frontier = [];
                     for (let i = 0; i < N; i++) {
                         if (voidIDs[i] !== -1) {
@@ -221,7 +219,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         }
                     }
 
-                    // --- MERGING ---
+
                     const parent = new Int32Array(currentVoidID + 1);
                     for(let i=0; i<=currentVoidID; i++) parent[i] = i;
 
@@ -239,7 +237,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         if (rootI !== rootJ) parent[rootI] = rootJ;
                     };
 
-                    // VOID MERGING PARAMETERS (see void-worker.js for detailed explanations):
+
                     const wallDensityThreshold = 1.0;
                     const minAbsoluteHoleSize = 3.;
                     const minRelativeHoleSize = 0.2;
@@ -363,7 +361,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         if(voidIDs[i] !== -1) voidIDs[i] = mapping[voidIDs[i]];
                     }
 
-                    // --- GENERATE BOUNDARY OUTLINES ---
+
                     const { halfedges, triangles } = delaunay;
 
                     const getVoidID = (idx) => {
@@ -393,8 +391,8 @@ https://github.com/nicosmo/cosmic_web_explorer
 
                         let isBoundary = false;
                         if (vA !== vB) {
-                            // Always show boundaries between different void IDs
-                            // regardless of density threshold (Color Cutoff)
+
+
                             const validA = (vA !== -1);
                             const validB = (vB !== -1);
                             if (validA || validB) isBoundary = true;
@@ -415,7 +413,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         }
                     }
 
-                    // --- PBC-AWARE CENTER CALCULATIONS ---
+
                     const k = (2 * Math.PI) / width;
                     const ky = (2 * Math.PI) / height;
 
@@ -484,9 +482,9 @@ https://github.com/nicosmo/cosmic_web_explorer
             const [numCircles, setNumCircles] = useState(25);
             const [numTracers, setNumTracers] = useState(isPhoneDevice ? 30000 : 50000);
             const [boxSizeMpc, setBoxSizeMpc] = useState(isPhoneDevice ? 750 : 1000);
-            const [initMode, setInitMode] = useState('pk');  // 'bao' or 'pk'
+            const [initMode, setInitMode] = useState('pk');
 
-            // Language State
+
             const SUPPORTED_LANGS = { zh: '中文', en: 'English', de: 'Deutsch' };
             const [lang, setLang] = useState(() => {
                 const browserLang = navigator.language || navigator.userLanguage || '';
@@ -496,7 +494,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             });
             const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
 
-            // Cosmology State
+
             const [cosmoMode, setCosmoMode] = useState('LCDM');
             const [omegaM, setOmegaM] = useState(DEFAULT_OM);
             const [omegaL, setOmegaL] = useState(DEFAULT_OL);
@@ -504,9 +502,9 @@ https://github.com/nicosmo/cosmic_web_explorer
             const [wa, setWa] = useState(DEFAULT_WA);
             const [isFlat, setIsFlat] = useState(true);
 
-            // --- Split-Screen Comparison Mode ---
+
             const [splitScreen, setSplitScreen] = useState(false);
-            // Panel B cosmology state (Panel A uses the main cosmology state above)
+
             const [cosmoModeB, setCosmoModeB] = useState('LCDM');
             const [omegaMB, setOmegaMB] = useState(DEFAULT_OM);
             const [omegaLB, setOmegaLB] = useState(DEFAULT_OL);
@@ -536,23 +534,23 @@ https://github.com/nicosmo/cosmic_web_explorer
             const [useAdhesion, setUseAdhesion] = useState(true);
             const [isPlaying, setIsPlaying] = useState(false);
             const [seed, setSeed] = useState(42);
-            const [spaceMode, setSpaceMode] = useState('real'); // 'real' | 'redshift'
-            const [rsdLos, setRsdLos] = useState('vertical'); // 'vertical' | 'horizontal'
+            const [spaceMode, setSpaceMode] = useState('real');
+            const [rsdLos, setRsdLos] = useState('vertical');
             const [rsdAmplitude, setRsdAmplitude] = useState(1.0);
             const [rsdAmplitudeSettled, setRsdAmplitudeSettled] = useState(1.0);
             const [enableCustomText, setEnableCustomText] = useState(false);
             const [customText, setCustomText] = useState('');
-            const SIDEBAR_W = 64; // collapsed sidebar width (w-16)
+            const SIDEBAR_W = 64;
             const [canvasSize, setCanvasSize] = useState({ w: window.innerWidth - SIDEBAR_W, h: window.innerHeight });
             const [renderTrigger, setRenderTrigger] = useState(0);
 
-            // --- Image Overlay State ---
+
             const [showOverlayControls, setShowOverlayControls] = useState(false);
             const [overlayImage, setOverlayImage] = useState(null);
             const [overlayOpacity, setOverlayOpacity] = useState(0.5);
             const [overlayScale, setOverlayScale] = useState(1.0);
-            const [overlayX, setOverlayX] = useState(0); // Percentage -100 to 100
-            const [overlayY, setOverlayY] = useState(0); // Percentage -100 to 100
+            const [overlayX, setOverlayX] = useState(0);
+            const [overlayY, setOverlayY] = useState(0);
 
             const handleImageUpload = (e) => {
                 const file = e.target.files[0];
@@ -588,12 +586,12 @@ https://github.com/nicosmo/cosmic_web_explorer
             const [voidCenterMode, setVoidCenterMode] = useState('geometric');
             const [profileMode, setProfileMode] = useState('median');
 
-            // --- Collapsible sidebar sections ---
+
             const [secEvolution, setSecEvolution] = useState(true);
             const [secCosmology, setSecCosmology] = useState(true);
             const [secTools, setSecTools] = useState(true);
 
-            // --- Tutorial State & Refs ---
+
             const [tutorialStep, setTutorialStep] = useState(0);
             const playBtnRef = useRef(null);
             const cosmoRef = useRef(null);
@@ -602,19 +600,19 @@ https://github.com/nicosmo/cosmic_web_explorer
             const compareRef = useRef(null);
             const overlayRef = useRef(null);
 
-            // --- Simulation Time Step ---
+
             const [simDeltaT, setSimDeltaT] = useState(0.002);
 
-            // --- Video Recording State ---
+
             const [isRecording, setIsRecording] = useState(false);
-            const [recordResolution, setRecordResolution] = useState('window'); // 'window', '720p', '1080p'
-            const [recProgress, setRecProgress] = useState(null); // { current, total, z, ageGyr } or null
-            const recorderRef = useRef(null);         // SimulationRecorder instance
-            const isRecordingRef = useRef(false);     // ref flag for render loop
-            const recRenderFnRef = useRef(null);      // stores render() for recording loop to call
-            const recStopRequestedRef = useRef(false); // manual stop flag (loop adds 3s hold then saves)
-            const savedCanvasSizeRef = useRef(null);  // restore after 720p/1080p recording
-            const pendingRecRef = useRef(null);       // deferred recording start after canvas resize
+            const [recordResolution, setRecordResolution] = useState('window');
+            const [recProgress, setRecProgress] = useState(null);
+            const recorderRef = useRef(null);
+            const isRecordingRef = useRef(false);
+            const recRenderFnRef = useRef(null);
+            const recStopRequestedRef = useRef(false);
+            const savedCanvasSizeRef = useRef(null);
+            const pendingRecRef = useRef(null);
 
             const simulationTimeRef = useRef(cosmologyLUT.minTime);
             const rulerRef = useRef({ start: null, current: null, isSculpting: false, mouse: null, sculptPanel: 0 });
@@ -636,7 +634,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             const glRef = useRef(null);
             const programRef = useRef(null);
 
-            // --- Panel B WebGL refs (split-screen) ---
+
             const uiCanvasRefB = useRef(null);
             const webglCanvasRefB = useRef(null);
             const glRefB = useRef(null);
@@ -648,26 +646,26 @@ https://github.com/nicosmo/cosmic_web_explorer
                 positions: new Float32Array(0)
             });
 
-            // --- GPU Gravity & Correlation (WebGPU) ---
+
             const gpuGravityRef = useRef(null);
             const gpuCorrelationRef = useRef(null);
-            const gpuCorrResultRef = useRef(null);    // Panel A GPU histogram
-            const gpuCorrInFlightRef = useRef(false);  // Panel A in-flight flag
-            const gpuCorrResultRefB = useRef(null);    // Panel B GPU histogram
-            const gpuCorrInFlightRefB = useRef(false); // Panel B in-flight flag
-            const pkCorrCentersRef = useRef(null);    // (unused, kept for future caching)
+            const gpuCorrResultRef = useRef(null);
+            const gpuCorrInFlightRef = useRef(false);
+            const gpuCorrResultRefB = useRef(null);
+            const gpuCorrInFlightRefB = useRef(false);
+            const pkCorrCentersRef = useRef(null);
             const [gpuAvailable, setGpuAvailable] = useState(false);
             const [useGPU, setUseGPU] = useState(!isPhoneDevice);
             const gpuHardwareAvailable = useRef(false);
 
-            // WebGL Buffers
+
             const buffersRef = useRef({
                 position: null,
                 color: null,
                 size: null
             });
 
-            // --- Tutorial Data & Logic ---
+
             const tutorialSteps = [
                 { target: initRef, title: i18n[lang].tutorialInitialTitle, content: i18n[lang].tutorialInitialContent },
                 { target: playBtnRef, title: i18n[lang].tutorialTimeTitle, content: i18n[lang].tutorialTimeContent },
@@ -694,7 +692,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             const renderW0Label = (label) => (<>{label} <span className="whitespace-nowrap">(w<sub>0</sub>)</span></>);
             const renderWaLabel = (label) => (<>{label} <span className="whitespace-nowrap">(w<sub>a</sub>)</span></>);
 
-            // --- Auto-scroll sidebar during tutorial ---
+
             useEffect(() => {
                 if (tutorialStep > 0 && tutorialSteps[tutorialStep - 1].target.current) {
                     tutorialSteps[tutorialStep - 1].target.current.scrollIntoView({
@@ -705,11 +703,11 @@ https://github.com/nicosmo/cosmic_web_explorer
             }, [tutorialStep]);
 
             useEffect(() => {
-                // Try external file first; fall back to inline blob for file:// protocol
+
                 let worker;
                 try {
                     worker = new Worker('workers/void-worker.js');
-                    // Test if the worker actually loaded by adding an error handler
+
                     worker.onerror = (err) => {
                         console.warn('[VoidWorker] External file failed, falling back to inline blob', err);
                         worker.terminate();
@@ -723,7 +721,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         };
                     };
                 } catch (e) {
-                    // Direct fallback
+
                     const blob = new Blob([workerCode], { type: 'application/javascript' });
                     const url = URL.createObjectURL(blob);
                     worker = new Worker(url);
@@ -740,7 +738,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 };
             }, []);
 
-            // --- Initialize Panel B Void Worker ---
+
             useEffect(() => {
                 let workerB;
                 try {
@@ -762,7 +760,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 return () => { if (workerRefB.current) workerRefB.current.terminate(); };
             }, []);
 
-            // --- Initialize WebGPU Gravity ---
+
             useEffect(() => {
                 if (typeof GPUGravityCompute === 'undefined') {
                     console.log('[GPUGravity] GPUGravityCompute class not loaded');
@@ -776,7 +774,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         gpuHardwareAvailable.current = true;
                         setUseGPU(!isPhoneDevice);
                         console.log('[GPUGravity] Ready');
-                        // Initialize GPU correlation, sharing the same WebGPU device
+
                         if (typeof GPUCorrelationCompute !== 'undefined') {
                             const corr = new GPUCorrelationCompute();
                             const corrOk = await corr.init(gpu.device);
@@ -843,12 +841,12 @@ https://github.com/nicosmo/cosmic_web_explorer
                 velocities: new Float32Array(0),
                 densities: new Float32Array(0),
                 smoothedDensities: new Float32Array(0),
-                crossingAccum: new Float32Array(0), // ADHESION: Track crossing accumulator
+                crossingAccum: new Float32Array(0),
                 initialized: false
             });
             const trailHistory = useRef([]);
 
-            // --- Panel B physics state (split-screen) ---
+
             const headRefB = useRef(new Int32Array(0));
             const nextRefB = useRef(new Int32Array(0));
             const posRefB = useRef({ x: new Float32Array(0), y: new Float32Array(0), size: 0 });
@@ -872,7 +870,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             const isWorkerBusyB = useRef(false);
             const lastCalcParamsRefB = useRef({ minVoidRadius: 10, voidThreshold: 1.0, analysisKey: '' });
 
-            // Arrays for WebGL data transfer (avoids reallocation)
+
             const webglDataRef = useRef({
                 colors: new Float32Array(0),
                 sizes: new Float32Array(0),
@@ -885,9 +883,9 @@ https://github.com/nicosmo/cosmic_web_explorer
 
             const ageGyr = useMemo(() => calculateAgeGyr(redshift, omegaM, omegaL, w0, wa), [redshift, omegaM, omegaL, w0, wa]);
 
-            // E&H Eq. 26 sound horizon fitting formula (Mpc)
-            // Matches the BAO oscillation scale in the E&H transfer function
-            // Ω_b = 0.157 × Ω_m (Planck baryon fraction)
+
+
+
             const BAO_RADIUS_MPC = useMemo(() => {
                 const om = Math.max(0.01, omegaM);
                 const omhh = om * PLANCK_H * PLANCK_H;
@@ -907,14 +905,14 @@ https://github.com/nicosmo/cosmic_web_explorer
             const SIM_W = panelW;
             const SIM_H = canvasSize.h;
             const tracersPerPanel = splitScreen ? Math.ceil(numTracers / 2) : numTracers;
-            const pxPerMpc = canvasSize.w / boxSizeMpc; // FoV refers to full screen width
-            const panelBoxMpc = SIM_W / pxPerMpc;       // physical Mpc across one panel
+            const pxPerMpc = canvasSize.w / boxSizeMpc;
+            const panelBoxMpc = SIM_W / pxPerMpc;
             const BAO_RADIUS_PX = BAO_RADIUS_MPC * pxPerMpc;
             const BAO_RADIUS_PX_B = BAO_RADIUS_MPC_B * pxPerMpc;
             const INTERACTION_RADIUS = Math.max(SIM_W, SIM_H) * 0.8;
             const INTERACTION_RADIUS_SQ = INTERACTION_RADIUS * INTERACTION_RADIUS;
 
-            // Initialize WebGL — Panel A (re-runs when splitScreen toggles because canvas may remount)
+
             useEffect(() => {
                 const canvas = webglCanvasRef.current;
                 if (!canvas) return;
@@ -926,7 +924,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 }
             }, [splitScreen]);
 
-            // Initialize WebGL — Panel B (only when split-screen is on)
+
             useEffect(() => {
                 if (!splitScreen) {
                     glRefB.current = null;
@@ -944,9 +942,9 @@ https://github.com/nicosmo/cosmic_web_explorer
                 }
             }, [splitScreen]);
 
-            // Handle Canvas Resize for WebGL
+
             useEffect(() => {
-                // Panel A
+
                 const gl = glRef.current;
                 const canvas = webglCanvasRef.current;
                 if (gl && canvas && programRef.current) {
@@ -954,7 +952,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     const resLoc = gl.getUniformLocation(programRef.current, "u_resolution");
                     gl.uniform2f(resLoc, canvas.width, canvas.height);
                 }
-                // Panel B
+
                 const glB = glRefB.current;
                 const canvasB = webglCanvasRefB.current;
                 if (glB && canvasB && programRefB.current) {
@@ -1025,7 +1023,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     };
                 }
 
-                // Initialize WebGL transfer arrays size
+
                 webglDataRef.current = {
                     colors: new Float32Array(tracersPerPanel * 4),
                     sizes: new Float32Array(tracersPerPanel),
@@ -1037,7 +1035,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     trailHistory.current.push({ id: k, path: [] });
                 }
 
-                // --- Initialize Panel B physics state (same arrays, independent dynamics) ---
+
                 localDynamicsB.current = {
                     offsets: new Float32Array(tracersPerPanel * 2),
                     velocities: new Float32Array(tracersPerPanel * 2),
@@ -1070,7 +1068,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     trailHistoryB.current.push({ id: k, path: [] });
                 }
 
-                // --- Panel B WebGL data arrays ---
+
                 webglDataRefB.current = {
                     colors: new Float32Array(tracersPerPanel * 4),
                     sizes: new Float32Array(tracersPerPanel),
@@ -1080,10 +1078,10 @@ https://github.com/nicosmo/cosmic_web_explorer
                 return list;
             }, [seed, SIM_W, SIM_H, tracersPerPanel, boxSizeMpc]);
 
-            // --- Custom text SDF: built only when the feature is enabled ---
-            // Renders the user's text onto a hidden canvas at simulation resolution,
-            // then builds a coarse nearest-stroke lookup table (SDF) so that
-            // tracerForces can hard-snap nearby particles to letter strokes.
+
+
+
+
             const _cosmoTextKick = useMemo(() => {
                 if (!enableCustomText || !customText.trim()) return null;
                 try {
@@ -1101,8 +1099,8 @@ https://github.com/nicosmo/cosmic_web_explorer
                     mctx.fillText(customText.trim(), SIM_W / 2, SIM_H / 2);
                     const imgData = mctx.getImageData(0, 0, SIM_W, SIM_H).data;
 
-                    // Build a coarse SDF: for each 4-px cell store the nearest
-                    // stroke pixel within snapR.  O(nStroke * snapR/cellSz) build.
+
+
                     const snapR  = SIM_H * 0.025;
                     const cellSz = 4;
                     const gcw    = Math.ceil(SIM_W / cellSz);
@@ -1111,7 +1109,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     const nearY  = new Int16Array(gcw * gch).fill(-1);
                     const nearD2 = new Float32Array(gcw * gch).fill(Infinity);
 
-                    // Collect stroke pixels (subsample every 2 px for speed)
+
                     const strokePx = [], strokePy = [];
                     for (let sy = 0; sy < SIM_H; sy += 2)
                         for (let sx = 0; sx < SIM_W; sx += 2)
@@ -1119,9 +1117,9 @@ https://github.com/nicosmo/cosmic_web_explorer
                                 strokePx.push(sx); strokePy.push(sy);
                             }
 
-                    if (strokePx.length === 0) return null; // text rendered outside canvas
+                    if (strokePx.length === 0) return null;
 
-                    // For each stroke pixel, update the SDF cells within snapR
+
                     for (let k = 0; k < strokePx.length; k++) {
                         const sx = strokePx[k], sy = strokePy[k];
                         const x0 = Math.max(0,       Math.floor((sx - snapR) / cellSz));
@@ -1149,10 +1147,10 @@ https://github.com/nicosmo/cosmic_web_explorer
                 }
             }, [enableCustomText, customText, SIM_W, SIM_H]);
 
-            // Helper: apply the text imprint onto a pre-computed displacement array.
-            // Particles whose Lagrangian position (qx, qy) falls within snapR of a
-            // letter stroke have their displacement hard-replaced with the vector
-            // pointing directly to that stroke pixel. Displacement is only in 2LPT forces, not 1LPT
+
+
+
+
             const getTextImprintTargets = (kick) => {
                 if (!kick) return null;
                 const { snapR, cellSz, gcw, gch, nearX, nearY } = kick;
@@ -1203,7 +1201,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 const targets = tracerForces._cosmoTextTargets;
 
                 if (targets) {
-                    // Calculate the exact physics scales at z=0
+
                     const densityFactor = Math.pow(omegaM / 0.3, 0.6);
                     const dispScale = 1.0 * DISP_SCALE_FACTOR * Math.min(1.0, RAW_SCALE_UNIFIED) * densityFactor;
                     const disp2Scale = (-3 / 7) * 1.0 * dispScale;
@@ -1214,11 +1212,11 @@ https://github.com/nicosmo/cosmic_web_explorer
                             const ty = targets[i * 2 + 1];
                             const g = initialTracers[i];
 
-                            // Find where 1LPT would naturally put the particle at z=0
+
                             const naturalX = g.qx + tracerForces[i * 2] * dispScale;
                             const naturalY = g.qy + tracerForces[i * 2 + 1] * dispScale;
 
-                            // Overwrite 2LPT to bridge the exact gap to the text stroke
+
                             f2[i * 2] = (tx - naturalX) / disp2Scale;
                             f2[i * 2 + 1] = (ty - naturalY) / disp2Scale;
                         }
@@ -1260,8 +1258,8 @@ https://github.com/nicosmo/cosmic_web_explorer
                 localDynamics.current.gravityForces.fill(0);
                 if (localDynamics.current.prevGravForces) localDynamics.current.prevGravForces.fill(0);
                 localDynamics.current.densities.fill(0);
-                // Snap smoothedDensities to 0 (will be overwritten on next render)
-                // so gas view doesn't show stale data from a previous run
+
+
                 if (localDynamics.current.smoothedDensities) localDynamics.current.smoothedDensities.fill(0);
                 if (localDynamics.current.crossingAccum) localDynamics.current.crossingAccum.fill(0);
                 hasPlaybackLocalVelRef.current = false;
@@ -1367,7 +1365,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             const handleW0Change = (e) => { setW0(parseFloat(e.target.value)); handleRestart(); };
             const handleWaChange = (e) => { setWa(parseFloat(e.target.value)); handleRestart(); };
 
-            // --- Panel B cosmology handlers (only reset Panel B, not Panel A) ---
+
             const handleRestartB = () => {
                 resetPhysicsB();
                 voronoiDataRefB.current = null;
@@ -1401,7 +1399,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             const handleWaChangeB = (e) => { setWaB(parseFloat(e.target.value)); handleRestartB(); };
 
             const takeScreenshot = () => {
-                // Combine canvases (both panels in split-screen)
+
                 const glCanvas = webglCanvasRef.current;
                 const uiCanvas = uiCanvasRef.current;
                 if(glCanvas && uiCanvas) {
@@ -1411,25 +1409,25 @@ https://github.com/nicosmo/cosmic_web_explorer
                     tempCanvas.height = SIM_H;
                     const tCtx = tempCanvas.getContext('2d');
 
-                    // Draw black background
+
                     tCtx.fillStyle = '#000000';
                     tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
 
-                    // Draw Panel A
+
                     tCtx.drawImage(glCanvas, 0, 0);
                     tCtx.drawImage(uiCanvas, 0, 0);
 
-                    // Draw Panel B (if split-screen)
+
                     if (splitScreen && webglCanvasRefB.current && uiCanvasRefB.current) {
                         const bx = SIM_W + DIVIDER_WIDTH;
-                        // Divider
+
                         tCtx.fillStyle = 'rgba(255,255,255,0.35)';
                         tCtx.fillRect(SIM_W, 0, DIVIDER_WIDTH, SIM_H);
                         tCtx.drawImage(webglCanvasRefB.current, bx, 0);
                         tCtx.drawImage(uiCanvasRefB.current, bx, 0);
                     }
 
-                    // Draw HUD info box
+
                     const hudX = tempCanvas.width - 180;
                     const hudY = 32;
                     const hudW = 150;
@@ -1446,8 +1444,8 @@ https://github.com/nicosmo/cosmic_web_explorer
                     tCtx.font = 'bold 20px monospace';
                     tCtx.fillText(`z = ${redshift.toFixed(2)}`, hudX + hudW - 10, hudY + 46);
 
-                    // Link text bottom-right
-                    // Link text bottom-right with rounded box
+
+
                     const linkText = 'nicosmo.github.io/cosmic_web_explorer';
                     const linkFontSize = 22;
                     tCtx.font = `300 ${linkFontSize}px Inter, sans-serif`;
@@ -1465,7 +1463,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     const linkBoxY = tempCanvas.height - linkBoxH - 20;
                     const linkRadius = 8;
 
-                    // Draw semi-transparent box
+
                     tCtx.fillStyle = 'rgba(0, 0, 0, 0.6)';
                     tCtx.beginPath();
                     tCtx.moveTo(linkBoxX + linkRadius, linkBoxY);
@@ -1476,12 +1474,12 @@ https://github.com/nicosmo/cosmic_web_explorer
                     tCtx.closePath();
                     tCtx.fill();
 
-                    // Draw subtle border matching HUD
+
                     tCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
                     tCtx.lineWidth = 1;
                     tCtx.stroke();
 
-                    // Draw text
+
                     tCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
                     tCtx.fillText(linkText, tempCanvas.width - 20 - linkPadX, linkBoxY + (linkBoxH / 2));
 
@@ -1493,7 +1491,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 }
             };
 
-            // --- DATA EXPORT (CSV) ---
+
             const exportPanelCSV = (pos, panelLabel, pOmegaM, pOmegaL, pW0, pWa, pGrowthD, pBaoMpc) => {
                 if (!pos || !pos.x || pos.x.length === 0) return;
                 const N = tracersPerPanel;
@@ -1535,7 +1533,7 @@ https://github.com/nicosmo/cosmic_web_explorer
 
                 for (let i = 0; i < N; i++) {
                     const xMpcH = (pos.x[i] / pxPerMpc) * h;
-                    const yMpcH = ((SIM_H - pos.y[i]) / pxPerMpc) * h;  // flip y: bottom-left origin
+                    const yMpcH = ((SIM_H - pos.y[i]) / pxPerMpc) * h;
                     lines.push(`${xMpcH.toFixed(4)}, ${yMpcH.toFixed(4)}`);
                 }
 
@@ -1553,11 +1551,11 @@ https://github.com/nicosmo/cosmic_web_explorer
 
             const handleDataExport = () => {
                 if (splitScreen) {
-                    // Panel B growth factor at the same redshift through its own cosmology
+
                     const resultB = getValuesAtRedshift(redshift, cosmologyLUTB);
                     const growthDB = resultB ? resultB.D : growthD;
                     exportPanelCSV(posRef.current, 'A', omegaM, omegaL, w0, wa, growthD, BAO_RADIUS_MPC);
-                    // Small delay so the browser doesn't block the second download
+
                     setTimeout(() => {
                         exportPanelCSV(posRefB.current, 'B', omegaMB, omegaLB, w0B, waB, growthDB, BAO_RADIUS_MPC_B);
                     }, 200);
@@ -1566,11 +1564,11 @@ https://github.com/nicosmo/cosmic_web_explorer
                 }
             };
 
-            // --- VIDEO RECORDING ---
-            // Pure JS WebM encoder (no MediaRecorder). gl.readPixels -> WebP -> VP8 -> EBML.
-            // Deterministic frame count: holdStart + simSteps + holdEnd at 30fps.
-            // Records from current z (window res) or z=10 (720p/1080p — regenerates ICs).
-            // Stop saves partial video with 3s hold at the stopped z.
+
+
+
+
+
 
             const getSpeedLabel = () => {
                 if (simDeltaT === 0.004) return 'Fast';
@@ -1582,30 +1580,30 @@ https://github.com/nicosmo/cosmic_web_explorer
             };
 
             const startRecording = () => {
-                // Stop playback if running
+
                 if (isPlaying) setIsPlaying(false);
 
                 const currentT = simulationTimeRef.current;
                 const speedLabel = getSpeedLabel();
                 const gasLabel = showGas ? '_Gas' : '';
 
-                // Mark recording active so render loop won't self-schedule
+
                 isRecordingRef.current = true;
                 recStopRequestedRef.current = false;
                 setIsRecording(true);
 
-                // Determine recording resolution
+
                 if (recordResolution === '720p' || recordResolution === '1080p') {
                     const recW = recordResolution === '720p' ? 1280 : 1920;
                     const recH = recordResolution === '720p' ? 720 : 1080;
-                    // Save current canvas size for restoration
+
                     savedCanvasSizeRef.current = { w: canvasSize.w, h: canvasSize.h };
-                    // Set pending — will be picked up after canvas resize regenerates ICs
+
                     pendingRecRef.current = { speedLabel, gasLabel };
-                    // Canvas resize triggers IC regeneration -> record from z=10
+
                     setCanvasSize({ w: recW, h: recH });
                 } else {
-                    // Window resolution — record from current z
+
                     actualStartRecording(currentT, speedLabel, gasLabel);
                 }
             };
@@ -1615,7 +1613,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                 const uiCanvas = uiCanvasRef.current;
                 if (!glCanvas || !uiCanvas) { finishRecording(speedLabel, gasLabel, 10, 0); return; }
 
-                // In split-screen, the recording canvas is the full width (both panels + divider)
+
                 let recW, recH;
                 if (splitScreen) {
                     recW = glCanvas.width * 2 + DIVIDER_WIDTH;
@@ -1669,14 +1667,14 @@ https://github.com/nicosmo/cosmic_web_explorer
                 };
 
                 const renderAndCapture = async () => {
-                    // Always read the LATEST render function from the ref.
-                    // The render useEffect re-runs on state changes (sidebar toggle, etc.),
-                    // which sets cancelled=true on the old closure. Reading from the ref
-                    // ensures we always call the current, non-cancelled render function.
+
+
+
+
                     const currentRenderFn = recRenderFnRef.current;
                     if (currentRenderFn) await currentRenderFn();
                     gl.finish();
-                    // In split-screen, also finish Panel B's GL and pass both canvases
+
                     const glB = glRefB.current;
                     if (splitScreen && glB) glB.finish();
                     const glCanvasB = splitScreen ? webglCanvasRefB.current : null;
@@ -1685,9 +1683,9 @@ https://github.com/nicosmo/cosmic_web_explorer
                 };
 
                 try {
-                // --- Warm up gas densities so recording doesn't start dark ---
-                // smoothedDensities starts at 0 after resetPhysics(). Run a few render
-                // passes without capturing to compute actual densities, then snap.
+
+
+
                 simulationTimeRef.current = startTime;
                 setCosmicTime(startTime);
                 for (let warmup = 0; warmup < 3; warmup++) {
@@ -1695,7 +1693,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     if (currentRenderFn) await currentRenderFn();
                     await new Promise(r => setTimeout(r, 0));
                 }
-                // Snap smoothedDensities to actual densities so gas view is correct from frame 1
+
                 const ld = localDynamics.current;
                 if (ld && ld.smoothedDensities && ld.densities) {
                     ld.smoothedDensities.set(ld.densities);
@@ -1707,20 +1705,20 @@ https://github.com/nicosmo/cosmic_web_explorer
                     }
                 }
 
-                // --- Initial render at starting z ---
+
                 await renderAndCapture();
                 frameIdx++;
 
-                // --- Hold start frame (1s) using duplicate frames (no re-encode) ---
+
                 for (let h = 1; h < holdStartFrames; h++) {
                     rec.pushDuplicateFrame();
                     frameIdx++;
                     if (h % 10 === 0) updateProgress(totalFrames);
                 }
-                // Yield after hold
+
                 await new Promise(r => setTimeout(r, 0));
 
-                // --- Simulation frames ---
+
                 for (let step = 0; step < totalSteps; step++) {
                     if (recStopRequestedRef.current) break;
 
@@ -1731,14 +1729,14 @@ https://github.com/nicosmo/cosmic_web_explorer
                     await renderAndCapture();
                     frameIdx++;
 
-                    // Update slider + progress
+
                     if (step % 3 === 0) setCosmicTime(nextT);
                     if (step % 5 === 0) updateProgress(totalFrames);
                 }
 
-                // --- Hold final frame (3s) — always runs, even after manual stop ---
+
                 const actualTotal = frameIdx + holdEndFrames;
-                // Capture one real frame at current z for the hold
+
                 await renderAndCapture();
                 frameIdx++;
                 for (let h = 1; h < holdEndFrames; h++) {
@@ -1749,14 +1747,14 @@ https://github.com/nicosmo/cosmic_web_explorer
                         setRecProgress({ current: frameIdx, total: actualTotal, z: hi.z, ageGyr: hi.ageGyr });
                     }
                 }
-                // Yield
+
                 await new Promise(r => setTimeout(r, 0));
 
                 } catch (e) {
                     console.error('[Recording] Error during recording loop:', e);
                 }
 
-                // Compute final z for filename
+
                 const { z: endZ } = getValuesAtTime(simulationTimeRef.current, cosmologyLUT);
                 const { z: sZ } = getValuesAtTime(startTime, cosmologyLUT);
                 finishRecording(speedLabel, gasLabel, sZ, endZ);
@@ -1785,14 +1783,14 @@ https://github.com/nicosmo/cosmic_web_explorer
                 }
                 recorderRef.current = null;
 
-                // Restore canvas size if changed for 720p/1080p
+
                 const saved = savedCanvasSizeRef.current;
                 if (saved) {
                     savedCanvasSizeRef.current = null;
                     setCanvasSize(saved);
                 }
 
-                // Reset to z=10
+
                 const minT = cosmologyLUT.minTime;
                 simulationTimeRef.current = minT;
                 setCosmicTime(minT);
@@ -1805,7 +1803,7 @@ https://github.com/nicosmo/cosmic_web_explorer
             };
 
             const stopRecording = () => {
-                // If still pending (canvas resize in progress), cancel
+
                 if (pendingRecRef.current) {
                     pendingRecRef.current = null;
                     isRecordingRef.current = false;
@@ -1816,7 +1814,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                     setRenderTrigger(t => t + 1);
                     return;
                 }
-                // Signal the loop to stop sim frames -> loop adds 3s hold -> saves
+
                 recStopRequestedRef.current = true;
             };
 
@@ -1840,7 +1838,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                             if (rawX < 0 || rawY < 0 || rawY > SIM_H) return null;
                             if (rawX < SIM_W) panel = 0;
                             else if (rawX > SIM_W + DIVIDER_WIDTH) panel = 1;
-                            else return null; // divider area
+                            else return null;
                         } else {
                             panel = 0;
                         }
@@ -1932,19 +1930,19 @@ https://github.com/nicosmo/cosmic_web_explorer
 
             useEffect(() => {
                 const handleResize = () => {
-                    if (isRecordingRef.current) return; // Don't resize during recording
+                    if (isRecordingRef.current) return;
                     setCanvasSize({ w: window.innerWidth - SIDEBAR_W, h: window.innerHeight });
                 };
                 window.addEventListener('resize', handleResize);
                 return () => window.removeEventListener('resize', handleResize);
             }, []);
 
-            // Handle deferred recording start after canvas resize (720p/1080p)
+
             useEffect(() => {
                 if (!pendingRecRef.current) return;
                 const info = pendingRecRef.current;
                 pendingRecRef.current = null;
-                // Canvas resized, ICs regenerated — start recording from z=10
+
                 const minT = cosmologyLUT.minTime;
                 simulationTimeRef.current = minT;
                 setCosmicTime(minT);
@@ -1962,10 +1960,10 @@ https://github.com/nicosmo/cosmic_web_explorer
 
                 const render = async () => {
                     if (cancelled) return;
-                    // Expose render function so recording loop can schedule individual frames
+
                     recRenderFnRef.current = render;
 
-                    // Guard: at least Panel A must be ready
+
                     if (!uiCanvasRef.current || !webglCanvasRef.current || !glRef.current || !programRef.current) {
                         if (!cancelled) animationFrameId = requestAnimationFrame(render);
                         return;
@@ -1984,13 +1982,13 @@ https://github.com/nicosmo/cosmic_web_explorer
                     }
                     frameCount++;
 
-                    // --- Determine panel count ---
+
                     const panelCount = splitScreen ? 2 : 1;
 
-                    // Compute reference redshift from Panel A for synchronization
+
                     const { z: refZ } = getValuesAtTime(simulationTimeRef.current, cosmologyLUT);
 
-                    // --- Process each panel ---
+
                     for (let panelIdx = 0; panelIdx < panelCount; panelIdx++) {
                     const panelState = await processPanelPhysicsAndRSD({
                         panelIdx,
@@ -2133,18 +2131,18 @@ https://github.com/nicosmo/cosmic_web_explorer
                         rsdEnabled
                     } = panelState;
 
-                    // --- DRAWING: Clear this panel's canvases ---
+
                     gl.viewport(0, 0, cWidth, cHeight);
                     gl.clearColor(0, 0, 0, 1);
                     gl.clear(gl.COLOR_BUFFER_BIT);
                     ctx.clearRect(0, 0, cWidth, cHeight);
 
-                    // --- DRAW IMAGE OVERLAY (Global Across Both Panels) ---
+
                     if (overlayImage && showOverlayControls) {
                         ctx.save();
                         ctx.globalAlpha = overlayOpacity;
 
-                        // Calculate scaling based on the TOTAL width (canvasSize.w) instead of individual panel width
+
                         const scaleX = canvasSize.w / overlayImage.width;
                         const scaleY = canvasSize.h / overlayImage.height;
                         const baseScale = Math.min(scaleX, scaleY);
@@ -2152,11 +2150,11 @@ https://github.com/nicosmo/cosmic_web_explorer
                         const imgW = overlayImage.width * finalScale;
                         const imgH = overlayImage.height * finalScale;
 
-                        // Calculate the center point relative to the entire app window
+
                         const globalCenterX = (canvasSize.w / 2) + (overlayX / 100 * canvasSize.w);
                         const globalCenterY = (canvasSize.h / 2) + (overlayY / 100 * canvasSize.h);
 
-                        // If we are in Panel B, we shift the drawing to the left by the width of Panel A + Divider
+
                         const panelOffsetX = isB ? (SIM_W + DIVIDER_WIDTH) : 0;
 
                         ctx.drawImage(
@@ -2173,11 +2171,11 @@ https://github.com/nicosmo/cosmic_web_explorer
                         const { densities, smoothedDensities, crossingAccum: pCrossing, thermalPhases: pThermalPhases } = pLD;
                         const N = tracersPerPanel;
 
-                        // Update resolution uniform for this panel's coordinate system
+
                         const resLoc = gl.getUniformLocation(program, "u_resolution");
                         gl.uniform2f(resLoc, SIM_W, SIM_H);
 
-                        // Density coloring always uses 3x3 (9 cells) for consistency
+
                         const meanDensity = colorMeanDensity;
 
                         const simW = SIM_W | 0;
@@ -2190,9 +2188,9 @@ https://github.com/nicosmo/cosmic_web_explorer
                         const wbSizes = panelWebglData.sizes;
                         const wbPositions = panelWebglData.positions;
 
-                        // --- Thermal scatter: physically-modulated display-time offset ---
-                        // Advance persistent phases and compute per-particle offsets
-                        // Disabled in sculpt mode for clean gravity-only dynamics
+
+
+
                         const isSculptingNow = sculptActive && simulationTimeRef.current >= 0.99 && panelIdx === activeSculptPanel;
                         if (!isSculptingNow) {
                             const thermalGrowthRate = Math.pow(
@@ -2204,18 +2202,18 @@ https://github.com/nicosmo/cosmic_web_explorer
                                 virialScale, thermalGrowthRate, thermalDt, meanDensity
                             );
                         } else {
-                            // Zero out thermal offsets so particles show true positions
+
                             for (let i = 0; i < N; i++) {
                                 pThermalPhases[N + i * 2] = 0;
                                 pThermalPhases[N + i * 2 + 1] = 0;
                             }
                         }
 
-                        // FILL BUFFERS
+
                         for (let i = 0; i < N; i++) {
                             const coldPx = drawX[i];
                             const coldPy = drawY[i];
-                            // Read pre-computed thermal offset from phase array (packed after phases)
+
                             const thermalX = pThermalPhases[N + i * 2];
                             const thermalY = pThermalPhases[N + i * 2 + 1];
                             let px = ((coldPx + thermalX) % simW + simW) % simW;
@@ -2231,17 +2229,17 @@ https://github.com/nicosmo/cosmic_web_explorer
                                 let colIdx = (Math.pow(ratio, 0.75) * 100) | 0;
                                 if (colIdx >= COLOR_LUT_SIZE) colIdx = COLOR_LUT_SIZE - 1;
 
-                                // Color (Gas LUT)
-                                wbColors[i*4] = GAS_LUT_RGB[colIdx*3];     // R
-                                wbColors[i*4+1] = GAS_LUT_RGB[colIdx*3+1]; // G
-                                wbColors[i*4+2] = GAS_LUT_RGB[colIdx*3+2]; // B
 
-                                // Opacity logic moved to shader/blend, but we can pass alpha
+                                wbColors[i*4] = GAS_LUT_RGB[colIdx*3];
+                                wbColors[i*4+1] = GAS_LUT_RGB[colIdx*3+1];
+                                wbColors[i*4+2] = GAS_LUT_RGB[colIdx*3+2];
+
+
                                 const opacity = Math.min(0.8, 0.15 / (ratio + 0.1) + (ratio * 0.1));
                                 wbColors[i*4+3] = opacity;
 
-                                // Size
-                                wbSizes[i] = Math.max(0.5, dynamicBaseSize / Math.pow(ratio + 0.5, 0.6)) * 4.0; // Scale up for visual match
+
+                                wbSizes[i] = Math.max(0.5, dynamicBaseSize / Math.pow(ratio + 0.5, 0.6)) * 4.0;
                             } else {
                                 const density = colorDensities[i] || 1;
                                 const ratio = density / (meanDensity || 1);
@@ -2256,36 +2254,36 @@ https://github.com/nicosmo/cosmic_web_explorer
                             }
                         }
 
-                        // UPLOAD TO GPU
-                        // Positions
+
+
                         gl.bindBuffer(gl.ARRAY_BUFFER, panelBuffers.position);
                         gl.bufferData(gl.ARRAY_BUFFER, wbPositions, gl.DYNAMIC_DRAW);
                         const posLoc = gl.getAttribLocation(program, "a_position");
                         gl.enableVertexAttribArray(posLoc);
                         gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-                        // Colors
+
                         gl.bindBuffer(gl.ARRAY_BUFFER, panelBuffers.color);
                         gl.bufferData(gl.ARRAY_BUFFER, wbColors, gl.DYNAMIC_DRAW);
                         const colLoc = gl.getAttribLocation(program, "a_color");
                         gl.enableVertexAttribArray(colLoc);
                         gl.vertexAttribPointer(colLoc, 4, gl.FLOAT, false, 0, 0);
 
-                        // Sizes
+
                         gl.bindBuffer(gl.ARRAY_BUFFER, panelBuffers.size);
                         gl.bufferData(gl.ARRAY_BUFFER, wbSizes, gl.DYNAMIC_DRAW);
                         const sizeLoc = gl.getAttribLocation(program, "a_size");
                         gl.enableVertexAttribArray(sizeLoc);
                         gl.vertexAttribPointer(sizeLoc, 1, gl.FLOAT, false, 0, 0);
 
-                        // Uniforms
+
                         const isGasLoc = gl.getUniformLocation(program, "u_is_gas");
                         gl.uniform1i(isGasLoc, showGas ? 1 : 0);
 
-                        // DRAW PASS 1
+
                         if (showGas) {
                             gl.enable(gl.BLEND);
-                            gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // Screen/Additive-ish blend
+                            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
                         } else {
                             gl.disable(gl.BLEND);
                         }
@@ -2295,10 +2293,10 @@ https://github.com/nicosmo/cosmic_web_explorer
                     }
 
 
-                    // --- DRAWING: UI LAYER (Layer 1 - Canvas 2D) ---
-                    ctx.save(); // for composite ops
 
-                    // --- VORONOI / VOID RENDERING (VIA WORKER) ---
+                    ctx.save();
+
+
                     const rsdAnalysisKey = buildAnalysisSpaceKey(spaceMode, rsdLos, rsdAmplitudeSettled);
                     if ((showVoronoi || showVoids) && analysisX && !isPlaying) {
                         const paramsChanged = (
@@ -2354,8 +2352,8 @@ https://github.com/nicosmo/cosmic_web_explorer
                     ctx.restore();
 
                     if (showInitialOverlay) {
-                        // Compute start-time displacement scales using the same formula
-                        // as updatePositionsAndBuildGrid, evaluated at z=10 (LUT minTime).
+
+
                         const startResult = getValuesAtTime(pLUT.minTime, pLUT);
                         const startD1 = startResult.D;
                         const startDispScale2 = startD1 * DISP_SCALE_FACTOR * Math.min(1.0, rawScale) * densityFactor;
@@ -2368,14 +2366,14 @@ https://github.com/nicosmo/cosmic_web_explorer
                         drawRuler(ctx, rulerRef.current.start, rulerRef.current.current, pxPerMpc);
                     }
 
-                    // --- STATS CHART (Correlation or Void Profile) ---
+
                     let corrCenters = centers;
 
 
-                    // GPU correlation: fire-and-forget compute; use previous frame's result for drawing.
-                    // We never await inside the render loop to keep chart drawing synchronous.
-                    // Skip GPU pair-counting in P(k) mode — power spectrum uses FFT instead.
-                    // Per-panel GPU correlation refs
+
+
+
+
                     const pGpuCorrResult = isB ? gpuCorrResultRefB : gpuCorrResultRef;
                     const pGpuCorrInFlight = isB ? gpuCorrInFlightRefB : gpuCorrInFlightRef;
 
@@ -2387,7 +2385,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         gpuCorrelationRef.current.compute(
                             analysisX, analysisY, tracersPerPanel, corrCenters,
                             corrBinSize, corrNumBins, corrMaxDist, SIM_W, SIM_H,
-                            false  // always use explicit center list
+                            false
                         ).then(result => {
                             pGpuCorrResult.current = result;
                             pGpuCorrInFlight.current = false;
@@ -2413,7 +2411,7 @@ https://github.com/nicosmo/cosmic_web_explorer
 
                     drawScaleBar(ctx, pxPerMpc, SIM_H, isSidebarCollapsed, isB, i18n[lang]);
 
-                    // --- Draw panel info box at divider edge, vertically centered ---
+
                     if (splitScreen) {
                         drawPanelInfoBox(ctx, {
                             currentZ, pOm, pOl, pW0, pWa, pCosmoMode,
@@ -2421,10 +2419,10 @@ https://github.com/nicosmo/cosmic_web_explorer
                             dict: i18n[lang]
                         });
                     }
-                    } // end panel loop
+                    }
 
-                    // During recording, the render loop does NOT self-schedule.
-                    // The recording loop calls render() directly for each frame.
+
+
                     if (isRecordingRef.current) return;
 
                     if (!cancelled) animationFrameId = requestAnimationFrame(render);
@@ -2441,18 +2439,18 @@ https://github.com/nicosmo/cosmic_web_explorer
                 <div id="app-container" className={`${rulerActive ? 'cursor-crosshair' : ''} ${sculptActive ? 'cursor-grab' : ''}`}
                      onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
 
-                    {/* --- Canvas panels --- */}
+
                     <div style={{ position: 'absolute', top: 0, left: SIDEBAR_W, width: canvasSize.w, height: canvasSize.h, display: 'flex', flexDirection: 'row' }}>
-                        {/* Panel A */}
+
                         <div style={{ position: 'relative', width: splitScreen ? panelW : canvasSize.w, height: canvasSize.h, flexShrink: 0 }}>
                             <canvas role="img" aria-label={i18n[lang].canvasPanelA} ref={webglCanvasRef} width={SIM_W} height={SIM_H} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}/>
                             <canvas ref={uiCanvasRef} aria-hidden="true" width={SIM_W} height={SIM_H} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}/>
                         </div>
-                        {/* Divider */}
+
                         {splitScreen && (
                             <div style={{ width: DIVIDER_WIDTH, height: canvasSize.h, background: 'rgba(255,255,255,0.35)', flexShrink: 0 }}/>
                         )}
-                        {/* Panel B */}
+
                         {splitScreen && (
                             <div style={{ position: 'relative', width: panelW, height: canvasSize.h, flexShrink: 0 }}>
                                 <canvas role="img" aria-label={i18n[lang].canvasPanelB} ref={webglCanvasRefB} width={SIM_W} height={SIM_H} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}/>
@@ -2461,16 +2459,16 @@ https://github.com/nicosmo/cosmic_web_explorer
                         )}
                     </div>
 
-                    {/* Recording overlay — transparent, shows simulation evolving */}
+
                     {isRecording && (
                         <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 40, pointerEvents: 'none' }}>
-                            {/* REC indicator — top-left, offset from sidebar */}
+
                             <div style={{ position: 'absolute', top: 20, left: isSidebarCollapsed ? 80 : 410, display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <div className="animate-pulse" style={{ color: '#ef4444', fontSize: '16px', fontWeight: 'bold', textShadow: '0 0 8px rgba(0,0,0,0.9), 0 0 16px rgba(0,0,0,0.6)' }}>
                                     ● {i18n[lang].rec}
                                 </div>
                             </div>
-                            {/* Progress bar + info — bottom center */}
+
                             {recProgress && (
                                 <div style={{ position: 'absolute', bottom: 80, left: '50%', transform: 'translateX(-50%)', textAlign: 'center', background: 'rgba(0,0,0,0.6)', padding: '8px 16px', borderRadius: '8px', backdropFilter: 'blur(4px)' }}>
                                     {recProgress.phase === 'encoding' ? (
@@ -2660,7 +2658,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                             </div>
                                         )}
 
-                                        {/* dt Preset Buttons */}
+
                                         <div className="mt-3 flex items-center gap-1">
                                             <span className="text-xs text-slate-500 mr-1">{i18n[lang].dtLabel}</span>
                                             {[
@@ -2684,7 +2682,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                             })}
                                         </div>
 
-                                        {/* Recording Resolution */}
+
                                         <div className="mt-2 flex items-center gap-1">
                                             <span className="text-xs text-slate-500 mr-1">{i18n[lang].recLabel}</span>
                                             {[
@@ -2831,7 +2829,7 @@ https://github.com/nicosmo/cosmic_web_explorer
 
                                     </div>
 
-                                    {/* Split-Screen Comparison Toggle with Tooltip */}
+
                                     <div ref={compareRef}>
                                     <TooltipWrapper
                                         text={i18n[lang].ttCompareCosmo}
@@ -2913,7 +2911,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                     )}
                                 </div>
 
-                                    {/* Panel B Cosmology Controls */}
+
                                     {splitScreen && (
                                         <div className="space-y-3 animate-in fade-in slide-in-from-top-1">
                                             <div className="flex items-center justify-between">
@@ -2987,7 +2985,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                     {secTools && (
                                     <div className="space-y-3 p-3 bg-slate-900/60 rounded border border-white/10 animate-in fade-in duration-200">
 
-                                        {/* VOID ANALYSIS SECTION */}
+
                                         <div className="pb-3 border-b border-white/5">
                                             <label className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 block">{i18n[lang].voidAnalysis}</label>
                                             <div className="flex gap-2 mb-2">
@@ -3060,7 +3058,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                                 </>
                                             )}
 
-                                            {/* CENTER SELECTION */}
+
                                             {showVoids && (
                                                 <div className="space-y-1">
                                                     <span className="text-xs text-slate-400 block mb-1">{i18n[lang].centerDefinition}</span>
@@ -3086,7 +3084,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                                 </div>
                                             )}
 
-                                            {/* VOID PROFILE METHOD */}
+
                                             {showVoids && showVoidProfile && (
                                                 <div className="space-y-1 mt-2 border-t border-white/5 pt-2">
                                                     <span className="text-xs text-slate-400 block mb-1">{i18n[lang].voidProfileMethod}</span>
@@ -3267,7 +3265,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                             </button>
                                         </div>
 
-                                        {/* --- Custom text imprint --- */}
+
                                         <div className="mt-3 pt-3 border-t border-white/5">
                                             <label className="flex items-center gap-2 cursor-pointer select-none">
                                                 <input
@@ -3303,7 +3301,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                             )}
                                         </div>
 
-                                        {/* --- Image Overlay --- */}
+
                                         <div ref={overlayRef} className="mt-3 pt-3 border-t border-white/5">
                                             <label className="flex items-center gap-2 cursor-pointer select-none">
                                                 <input
@@ -3312,7 +3310,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                                                     onChange={(e) => {
                                                         const checked = e.target.checked;
                                                         setShowOverlayControls(checked);
-                                                        // REMOVED: setOverlayImage(null) and slider resets
+
                                                         setRenderTrigger(t => t + 1);
                                                     }}
                                                     className="accent-blue-500 w-3.5 h-3.5"
@@ -3439,7 +3437,7 @@ https://github.com/nicosmo/cosmic_web_explorer
                         )}
                     </div>
 
-                    {/* --- Tutorial Overlay --- */}
+
                     {tutorialStep > 0 && tutorialSteps[tutorialStep - 1].target.current && (
                         <div className="absolute z-[100] bg-slate-800 border border-blue-500 rounded-lg p-4 shadow-2xl max-w-xs transition-all animate-in fade-in"
                              style={{

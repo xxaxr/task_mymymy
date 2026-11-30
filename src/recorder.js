@@ -1,37 +1,37 @@
-﻿/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
+﻿
 
 
-// ============================================================================
-// SimulationRecorder — Three-path video encoder
-//
-// PATH A: WebCodecs VideoEncoder (Chrome 94+, Edge, Firefox 130+, Safari 16.4+)
-//   -> H.264 MP4 with inter-frame compression
-//   -> Best quality & smallest files (encodes from raw canvas pixels)
-//
-// PATH B: ffmpeg.wasm fallback (any browser, online only)
-//   -> Lazy-loads ~25 MB WASM binary from CDN on first recording
-//   -> Transcodes VP8-keyframe WebM -> H.264 MP4
-//   -> Loading starts in background when recording begins; ready by stop()
-//
-// PATH C: Pure JS WebM (offline / final fallback)
-//   -> toDataURL('image/webp') -> VP8 extraction -> EBML WebM container
-//   -> All keyframes -- large files (~500-700 MB at 1080p)
-//
-// Both paths: deterministic frame count, pushDuplicateFrame(), 30 fps.
-// ============================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 window.SimulationRecorder = class SimulationRecorder {
     constructor() {
-        // Shared state
+
         this._compCanvas = null;
         this._compCtx = null;
         this._tempCanvas = null;
@@ -44,33 +44,33 @@ window.SimulationRecorder = class SimulationRecorder {
         this.height = 0;
         this.fileExtension = 'webm';
 
-        // Path A: VideoEncoder (H.264 MP4 or VP8 WebM)
+
         this._useVideoEncoder = false;
         this._useVP8Encoder = false;
         this._encoder = null;
         this._mp4Chunks = [];
         this._lastImageData = null;
 
-        // Path B+C: WebM frames (VP8 keyframes) — used for both ffmpeg and WebM fallback
+
         this._frames = [];
         this._quality = 0.98;
 
-        // Path B: ffmpeg.wasm (lazy-loaded)
+
         this._ffmpegLoadPromise = null;
         this._ffmpegLoaded = false;
 
-        // Path A: decoderConfig description (avcC) from VideoEncoder meta
+
         this._avcCDescription = null;
 
-        // Progress callback for encoding phase
+
         this._onProgress = null;
     }
 
-    /**
-     * Initialize the recorder.
-     */
+
+
+
     init(width, height, numTracers) {
-        // H.264 requires even dimensions
+
         this.width = width & ~1;
         this.height = height & ~1;
         this._numTracers = numTracers || 50000;
@@ -82,14 +82,14 @@ window.SimulationRecorder = class SimulationRecorder {
         this._avcCDescription = null;
         this._onProgress = null;
 
-        // Off-screen compositing canvas (use even dimensions)
+
         this._compCanvas = document.createElement('canvas');
         this._compCanvas.width = this.width;
         this._compCanvas.height = this.height;
         this._compCtx = this._compCanvas.getContext('2d');
 
-        // Try VideoEncoder (H.264) — only on Chromium where hardware encoding works well.
-        // Firefox's OpenH264 (software, from Cisco) produces poor quality, so we skip to VP8 there.
+
+
         const isChromium = /Chrome\//.test(navigator.userAgent) && !/Edg\//.test(navigator.userAgent)
                          || /Edg\//.test(navigator.userAgent)
                          || !!navigator.userAgentData;
@@ -105,7 +105,7 @@ window.SimulationRecorder = class SimulationRecorder {
                             ts: chunk.timestamp,
                             dur: chunk.duration || Math.round(1e6 / this._fps),
                         });
-                        // Capture avcC description from first keyframe metadata
+
                         if (meta?.decoderConfig?.description && !this._avcCDescription) {
                             this._avcCDescription = new Uint8Array(meta.decoderConfig.description);
                             console.log('[Recorder] Captured avcC from decoderConfig:', this._avcCDescription.length, 'bytes');
@@ -115,7 +115,7 @@ window.SimulationRecorder = class SimulationRecorder {
                 });
 
                 const w = this.width, h = this.height;
-                // Scale bitrate with tracer count: more particles = more detail to encode
+
                 const pixelCount = w * h;
                 const densityFactor = Math.min(2.5, Math.max(1.0, this._numTracers / 50000));
                 const baseBitrate = w >= 1920 ? 12_000_000 : w >= 1280 ? 8_000_000 : 5_000_000;
@@ -142,7 +142,7 @@ window.SimulationRecorder = class SimulationRecorder {
             }
         }
 
-        // Try VideoEncoder with VP8 (Firefox 130+, Safari)
+
         if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined' && !this._useVideoEncoder) {
             try {
                 this._encoder = new VideoEncoder({
@@ -160,7 +160,7 @@ window.SimulationRecorder = class SimulationRecorder {
                 });
 
                 const w = this.width, h = this.height;
-                // Scale bitrate with tracer count: more particles = more detail to encode
+
                 const densityFactor = Math.min(2.5, Math.max(1.0, this._numTracers / 50000));
                 const baseBitrate = w >= 1920 ? 20_000_000 : w >= 1280 ? 12_000_000 : 8_000_000;
                 const bitrate = Math.round(baseBitrate * densityFactor);
@@ -186,7 +186,7 @@ window.SimulationRecorder = class SimulationRecorder {
             }
         }
 
-        // Fallback: WebP/VP8 capture + attempt ffmpeg.wasm on stop()
+
         const tc = document.createElement('canvas');
         tc.width = tc.height = 1;
         const testUrl = tc.toDataURL('image/webp', 0.5);
@@ -196,33 +196,33 @@ window.SimulationRecorder = class SimulationRecorder {
             return null;
         }
 
-        // Start loading ffmpeg.wasm in background (non-blocking)
-        // Will be ready by the time stop() is called (~60-70s of recording)
+
+
         if (navigator.onLine) {
             this._ffmpegLoadPromise = this._loadFfmpeg();
         }
 
-        this.fileExtension = 'webm'; // Updated to 'mp4' if ffmpeg succeeds
+        this.fileExtension = 'webm';
         this.active = true;
         console.log(`[Recorder] Path C: WebP extraction fallback. quality=${this._quality}, ${this.width}x${this.height}`);
         return this;
     }
 
-    // =================================================================
-    // ffmpeg.wasm lazy loader
-    // =================================================================
+
+
+
 
     async _loadFfmpeg() {
         try {
             console.log('[Recorder] Loading ffmpeg.wasm from CDN (~25 MB)...');
 
-            // Dynamically load @ffmpeg/ffmpeg 0.12.x ESM from CDN
+
             const FFmpegModule = await import(
-                /* webpackIgnore: true */
+
                 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'
             );
             const UtilModule = await import(
-                /* webpackIgnore: true */
+
                 'https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js'
             );
 
@@ -230,10 +230,10 @@ window.SimulationRecorder = class SimulationRecorder {
             const { toBlobURL } = UtilModule;
 
             const ffmpeg = new FFmpeg();
-            // Use single-threaded core (core-st) — works without SharedArrayBuffer / COOP/COEP headers
+
             const coreBase = 'https://unpkg.com/@ffmpeg/core-st@0.12.6/dist/umd';
 
-            // Use toBlobURL to bypass cross-origin restrictions on worker loading
+
             const coreURL = await toBlobURL(`${coreBase}/ffmpeg-core.js`, 'text/javascript');
             const wasmURL = await toBlobURL(`${coreBase}/ffmpeg-core.wasm`, 'application/wasm');
 
@@ -249,16 +249,16 @@ window.SimulationRecorder = class SimulationRecorder {
         }
     }
 
-    // =================================================================
-    // Compositing (shared)
-    // =================================================================
+
+
+
 
     _composite(glCanvas, uiCanvas, hudInfo, glCanvasB, uiCanvasB, dividerWidth) {
         const { width: w, height: h } = this;
         const ctx = this._compCtx;
         const isSplit = !!(glCanvasB && uiCanvasB);
 
-        // Helper: read WebGL canvas into a temp canvas (flips Y)
+
         const readGLCanvas = (glC) => {
             const gl = glC.getContext('webgl');
             const srcW = glC.width, srcH = glC.height;
@@ -289,18 +289,18 @@ window.SimulationRecorder = class SimulationRecorder {
             const dw = dividerWidth || 4;
             const panelW = Math.floor((w - dw) / 2);
 
-            // Panel A — left half
+
             const tempA = readGLCanvas(glCanvas);
             if (tempA) ctx.drawImage(tempA, 0, 0, glCanvas.width, glCanvas.height, 0, 0, panelW, h);
             ctx.drawImage(uiCanvas, 0, 0, uiCanvas.width, uiCanvas.height, 0, 0, panelW, h);
 
-            // Divider
+
             ctx.fillStyle = 'rgba(255,255,255,0.35)';
             ctx.fillRect(panelW, 0, dw, h);
 
-            // Panel B — right half
+
             const bx = panelW + dw;
-            // Use a second temp canvas for Panel B to avoid clobbering
+
             const glB = glCanvasB.getContext('webgl');
             if (glB) {
                 const srcBW = glCanvasB.width, srcBH = glCanvasB.height;
@@ -321,11 +321,11 @@ window.SimulationRecorder = class SimulationRecorder {
             }
             ctx.drawImage(uiCanvasB, 0, 0, uiCanvasB.width, uiCanvasB.height, bx, 0, w - bx, h);
 
-            // Hash for debug logging
+
             if (this._frameCount <= 3 || this._frameCount % 100 === 0)
                 console.log(`[Recorder] Frame ${this._frameCount}: z=${hudInfo.z.toFixed(2)} (split-screen)`);
         } else {
-            // Single panel
+
             const tempA = readGLCanvas(glCanvas);
             if (tempA) {
                 if (this._frameCount <= 3 || this._frameCount % 100 === 0) {
@@ -335,7 +335,7 @@ window.SimulationRecorder = class SimulationRecorder {
             }
             ctx.drawImage(uiCanvas, 0, 0, uiCanvas.width, uiCanvas.height, 0, 0, w, h);
 
-            // HUD overlay (only for single panel — split-screen has per-panel info boxes)
+
             const hx = w - 180, hy = 32, hw = 150, hh = 58;
             ctx.fillStyle = 'rgba(0,0,0,0.6)';
             ctx.fillRect(hx, hy, hw, hh);
@@ -350,7 +350,7 @@ window.SimulationRecorder = class SimulationRecorder {
             ctx.fillText(`z = ${hudInfo.z.toFixed(2)}`, hx + hw - 10, hy + 46);
         }
 
-        // Link text bottom-right with rounded box
+
         const linkText = 'nicosmo.github.io/cosmic_web_explorer';
         const linkFontSize = 22;
         ctx.font = `300 ${linkFontSize}px Inter, sans-serif`;
@@ -368,7 +368,7 @@ window.SimulationRecorder = class SimulationRecorder {
         const linkBoxY = h - linkBoxH - 10;
         const linkRadius = 8;
 
-        // Draw semi-transparent box (0.75 alpha)
+
         ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
         ctx.beginPath();
         ctx.moveTo(linkBoxX + linkRadius, linkBoxY);
@@ -379,19 +379,19 @@ window.SimulationRecorder = class SimulationRecorder {
         ctx.closePath();
         ctx.fill();
 
-        // Draw subtle border matching HUD style
+
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Draw text
+
         ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
         ctx.fillText(linkText, w - 10 - linkPadX, linkBoxY + (linkBoxH / 2));
     }
 
-    // =================================================================
-    // Frame capture
-    // =================================================================
+
+
+
 
     async captureFrame(glCanvas, uiCanvas, hudInfo, glCanvasB, uiCanvasB, dividerWidth) {
         if (!this.active || !this._compCtx) return;
@@ -435,9 +435,9 @@ window.SimulationRecorder = class SimulationRecorder {
         }
     }
 
-    // =================================================================
-    // Duplicate frame
-    // =================================================================
+
+
+
 
     pushDuplicateFrame() {
         if (!this.active) return;
@@ -459,9 +459,9 @@ window.SimulationRecorder = class SimulationRecorder {
         }
     }
 
-    // =================================================================
-    // Stop & download
-    // =================================================================
+
+
+
 
     async stop(filename, onProgress) {
         this.active = false;
@@ -474,11 +474,11 @@ window.SimulationRecorder = class SimulationRecorder {
             return this._stopEncoder(filename);
         }
 
-        // Path B/C: try ffmpeg transcoding, fall back to WebM
+
         return this._stopWebMOrFfmpeg(filename);
     }
 
-    // --- Path A: VideoEncoder (H.264) -> MP4 ---
+
     async _stopEncoder(filename) {
         try {
             await this._encoder.flush();
@@ -509,7 +509,7 @@ window.SimulationRecorder = class SimulationRecorder {
         return true;
     }
 
-    // --- Path A2: VideoEncoder (VP8) -> WebM ---
+
     async _stopVP8Encoder(filename) {
         try {
             await this._encoder.flush();
@@ -541,20 +541,20 @@ window.SimulationRecorder = class SimulationRecorder {
         return true;
     }
 
-    // --- Path B/C: ffmpeg.wasm -> MP4, or WebM fallback ---
+
     async _stopWebMOrFfmpeg(filename) {
         const n = this._frames.length;
         console.log(`[Recorder] ${n} VP8 frames captured.`);
         if (!n) { this.cleanup(); return false; }
 
-        // Always build the WebM first (fast, serves as fallback)
+
         if (this._onProgress) this._onProgress({ phase: 'building', detail: 'Assembling frames...' });
         await new Promise(r => setTimeout(r, 10));
         const webmBlob = this._buildWebM();
         const webmMB = (webmBlob.size / 1048576).toFixed(1);
         console.log(`[Recorder] WebM ready: ${webmMB} MB`);
 
-        // Try ffmpeg.wasm transcoding
+
         if (this._ffmpegLoadPromise) {
             try {
                 if (this._onProgress) this._onProgress({ phase: 'loading', detail: 'Loading encoder (~25 MB download)...' });
@@ -564,17 +564,17 @@ window.SimulationRecorder = class SimulationRecorder {
 
                 if (this._onProgress) this._onProgress({ phase: 'encoding', detail: 'Encoding H.264 MP4...' });
 
-                // Write the WebM to ffmpeg's virtual filesystem
+
                 const webmBuffer = await webmBlob.arrayBuffer();
                 await ffmpeg.writeFile('input.webm', new Uint8Array(webmBuffer));
 
-                // Log encoding progress
+
                 ffmpeg.on('progress', ({ progress }) => {
                     const pct = Math.round((progress || 0) * 100);
                     if (this._onProgress) this._onProgress({ phase: 'encoding', detail: `Encoding H.264... ${pct}%` });
                 });
 
-                // Transcode VP8 -> H.264 with ultrafast preset for speed in WASM
+
                 await ffmpeg.exec([
                     '-i', 'input.webm',
                     '-c:v', 'libx264',
@@ -587,7 +587,7 @@ window.SimulationRecorder = class SimulationRecorder {
 
                 const mp4Data = await ffmpeg.readFile('output.mp4');
 
-                // Cleanup ffmpeg FS
+
                 try { await ffmpeg.deleteFile('input.webm'); } catch (e) {}
                 try { await ffmpeg.deleteFile('output.mp4'); } catch (e) {}
 
@@ -595,7 +595,7 @@ window.SimulationRecorder = class SimulationRecorder {
                 const mp4MB = (mp4Blob.size / 1048576).toFixed(1);
                 console.log(`[Recorder] ffmpeg.wasm success! MP4: ${mp4MB} MB (was ${webmMB} MB WebM)`);
 
-                // Download MP4 instead of WebM
+
                 const mp4Filename = filename.replace(/\.webm$/i, '.mp4');
                 this._download(mp4Blob, mp4Filename);
                 this.cleanup();
@@ -606,7 +606,7 @@ window.SimulationRecorder = class SimulationRecorder {
             }
         }
 
-        // Fallback: download the WebM as-is
+
         console.log(`[Recorder] Downloading WebM: ${webmMB} MB, ${n} frames, ` +
                      `duration: ${(n / this._fps).toFixed(1)}s`);
         this._download(webmBlob, filename);
@@ -623,9 +623,9 @@ window.SimulationRecorder = class SimulationRecorder {
         setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
-    // =================================================================
-    // MP4 Container Builder (fMP4 / ISO BMFF) — for VideoEncoder path
-    // =================================================================
+
+
+
 
     _buildMP4() {
         const w = this.width;
@@ -657,7 +657,7 @@ window.SimulationRecorder = class SimulationRecorder {
         const u16 = (v) => { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v); return b; };
         const u8arr = (...vals) => new Uint8Array(vals);
 
-        // Build avcC box: prefer decoderConfig description from meta, fall back to parsing NALUs
+
         let avcCBox;
         if (this._avcCDescription && this._avcCDescription.length > 0) {
             console.log('[Recorder] Using avcC from VideoEncoder decoderConfig');
@@ -759,8 +759,8 @@ window.SimulationRecorder = class SimulationRecorder {
             const batch = chunks.slice(i, i + FRAG_SIZE);
             const n = batch.length;
             const hasKeyframe = batch[0].type === 'key';
-            // 0x000701 = data_offset(1) + sample_duration(100) + sample_size(200) + sample_flags(400)
-            // 0x000301 = data_offset(1) + sample_duration(100) + sample_size(200)
+
+
             const trunFlags = hasKeyframe ? 0x000701 : 0x000301;
 
             const trunEntries = [];
@@ -768,11 +768,11 @@ window.SimulationRecorder = class SimulationRecorder {
                 const dur_arr = u32(frameDurTicks);
                 const sz_arr = u32(batch[j].data.length);
                 if (hasKeyframe) {
-                    // Keyframe fragments: every sample has dur + size + flags
+
                     const flags = (j === 0) ? u32(0x02000000) : u32(0x00010000);
                     trunEntries.push(this._cat([dur_arr, sz_arr, flags]));
                 } else {
-                    // Non-keyframe fragments: dur + size only (flags from trex default)
+
                     trunEntries.push(this._cat([dur_arr, sz_arr]));
                 }
             }
@@ -828,9 +828,9 @@ window.SimulationRecorder = class SimulationRecorder {
         return patched;
     }
 
-    // =================================================================
-    // WebM Container Builder — from VP8 VideoEncoder chunks (Path A2)
-    // =================================================================
+
+
+
 
     _buildWebMFromEncoder(chunks) {
         const w = this.width, h = this.height;
@@ -863,7 +863,7 @@ window.SimulationRecorder = class SimulationRecorder {
             ]),
         ]);
 
-        // Build clusters — break at keyframes or every 2s max
+
         const MAX_CLUSTER_MS = 2000;
         const clusters = [];
 
@@ -871,7 +871,7 @@ window.SimulationRecorder = class SimulationRecorder {
             const clusterStartTs = Math.round(chunks[i].ts / 1000);
             let end = i + 1;
 
-            // Extend cluster until we hit the next keyframe or exceed max duration
+
             while (end < chunks.length) {
                 const isKey = chunks[end].type === 'key';
                 const relTs = Math.round(chunks[end].ts / 1000) - clusterStartTs;
@@ -898,9 +898,9 @@ window.SimulationRecorder = class SimulationRecorder {
         return new Blob([ebml, segHdr, info, trk, ...clusters], { type: 'video/webm' });
     }
 
-    // =================================================================
-    // WebM Container Builder (Path C fallback)
-    // =================================================================
+
+
+
 
     _buildWebM() {
         const w = this.width, h = this.height;
@@ -953,9 +953,9 @@ window.SimulationRecorder = class SimulationRecorder {
         return new Blob([ebml, segHdr, info, trk, ...clusters], { type: 'video/webm' });
     }
 
-    // =================================================================
-    // VP8 extraction
-    // =================================================================
+
+
+
 
     _extractVP8(dataUrl) {
         try {
@@ -982,9 +982,9 @@ window.SimulationRecorder = class SimulationRecorder {
         }
     }
 
-    // =================================================================
-    // EBML Encoding Helpers
-    // =================================================================
+
+
+
 
     _el(id, children) {
         const c = this._cat(children);
@@ -1029,9 +1029,9 @@ window.SimulationRecorder = class SimulationRecorder {
         return new Uint8Array([(v >> 24) & 0xFF, (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF]);
     }
 
-    // =================================================================
-    // Shared helpers
-    // =================================================================
+
+
+
 
     _cat(arrays) {
         let len = 0;

@@ -1,16 +1,16 @@
-﻿/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
+﻿
 
-// icons.js — SVG icon components for Cosmic Web Explorer
-// Plain React.createElement (no JSX) so it works via <script src> without Babel.
+
+
+
+
+
+
+
+
+
+
+
 
 const Icons = {
     Play: ({size=24}) => React.createElement('svg', {xmlns:'http://www.w3.org/2000/svg', width:size, height:size, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:'2', strokeLinecap:'round', strokeLinejoin:'round'}, React.createElement('polygon', {points:'5 3 19 12 5 21 5 3'})),
@@ -38,5 +38,5 @@ const Icons = {
     BarChart2: ({size=24}) => React.createElement('svg', {xmlns:'http://www.w3.org/2000/svg', width:size, height:size, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:'2', strokeLinecap:'round', strokeLinejoin:'round'}, React.createElement('line', {x1:'18', y1:'20', x2:'18', y2:'10'}), React.createElement('line', {x1:'12', y1:'20', x2:'12', y2:'4'}), React.createElement('line', {x1:'6', y1:'20', x2:'6', y2:'14'}))
 };
 
-// Destructure for convenient access in App component
+
 const { Play, Pause, RefreshCw, Activity, GitCommit, ChevronLeft, ChevronRight, ChevronDown, Layers, Grid, SkipBack, TrendingUp, Camera, Ruler, Clock, Hand, Circle, Wind, Video, Globe, Columns, Download, BarChart2 } = Icons;

@@ -1,21 +1,21 @@
-/*
- * Cosmic Web Explorer
- * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-/* styles.css — Cosmic Web Explorer styles */
+
+
+
+
+
+
+
+
+
+
+
 
 body { margin: 0; background-color: #000000; color: white; font-family: 'Inter', sans-serif; overflow: hidden; }
 
 #app-container { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
 
-/* Canvas layering handled inline via flex + absolute positioning */
+
 
 .control-panel {
     position: absolute;
@@ -27,7 +27,7 @@ body { margin: 0; background-color: #000000; color: white; font-family: 'Inter',
     z-index: 50;
 }
 
-/* Interactive Cursor */
+
 .cursor-crosshair { cursor: crosshair; }
 .cursor-grab { cursor: grab; }
 
@@ -71,7 +71,7 @@ input[type=range]::-webkit-slider-thumb {
 input:checked + .slider { background-color: #3b82f6; }
 input:checked + .slider:before { transform: translateX(14px); }
 
-/* Button Group Styles */
+
 .btn-group { display: flex; gap: 4px; }
 .btn-group button {
     flex: 1;
@@ -92,7 +92,7 @@ input:checked + .slider:before { transform: translateX(14px); }
     box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
 }
 
-/* Floating Tooltip Styles (Portal) */
+
 .portal-tooltip {
     position: fixed;
     background-color: #0f172a;
@@ -110,7 +110,7 @@ input:checked + .slider:before { transform: translateX(14px); }
 .portal-tooltip-arrow {
     position: absolute;
     top: 50%;
-    left: -5px; /* Points left */
+    left: -5px;
     transform: translateY(-50%);
     width: 0;
     height: 0;

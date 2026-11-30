@@ -1,22 +1,22 @@
-/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-// --- Color Look-Up Tables (LUTs) ---
+
+
+
+
+
+
+
+
+
+
+
 
 const COLOR_LUT_SIZE = 512;
-// Keep original arrays for logic, but also make arrays for WebGL
+
 const DENSITY_LUT = new Uint32Array(COLOR_LUT_SIZE);
 const GAS_LUT_STRING = [];
-const DENSITY_LUT_RGB = new Float32Array(COLOR_LUT_SIZE * 3); // For WebGL
-const GAS_LUT_RGB = new Float32Array(COLOR_LUT_SIZE * 3); // For WebGL
+const DENSITY_LUT_RGB = new Float32Array(COLOR_LUT_SIZE * 3);
+const GAS_LUT_RGB = new Float32Array(COLOR_LUT_SIZE * 3);
 
 const VOID_COLORS = [
     'rgba(239, 68, 68, 0.25)', 'rgba(59, 130, 246, 0.25)', 'rgba(34, 197, 94, 0.25)',
@@ -58,17 +58,17 @@ function generateColorLUTs() {
         b = Math.round((b + m) * 255);
         return { int: (255 << 24) | (b << 16) | (g << 8) | r, r, g, b };
     }
-    // 1. STANDARD CDM LUT (Blue -> Green -> Red)
+
     for (let i = 0; i < COLOR_LUT_SIZE; i++) {
         const ratio = (i / COLOR_LUT_SIZE) * 4.0;
         let hue, sat = 90, lightness;
         if (ratio <= 1.0) {
-            // Low density: Blue -> Green
+
             const t = ratio;
             hue = 240 - (120 * t);
             lightness = 30 + (t * 20);
         } else {
-            // Medium/high density: Green -> Red
+
             const t = Math.min(1.0, (ratio - 1.0) / 3.0);
             hue = 120 - (120 * t);
             lightness = 50 + (t * 20);
@@ -80,7 +80,7 @@ function generateColorLUTs() {
         DENSITY_LUT_RGB[i*3+2] = res.b / 255;
     }
 
-    // 2. GAS THERMAL LUT (Deep Blue -> Cyan -> White -> Gold)
+
     for (let i = 0; i < COLOR_LUT_SIZE; i++) {
         const t = i / (COLOR_LUT_SIZE - 1);
         let r, g, b;

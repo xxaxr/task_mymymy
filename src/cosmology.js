@@ -1,15 +1,15 @@
-﻿/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
+﻿
 
-// cosmology.js — Cosmology math helpers for LSS visualization
+
+
+
+
+
+
+
+
+
+
 
 const Z_MAX = 10.0;
 
@@ -39,15 +39,15 @@ function calculateAgeIntegral(z, Om, Ol, w0, wa) {
     return sum;
 }
 
-// Omega_m(a) = Om0 * a^(-3) / E^2(a)  — fractional matter density at scale factor a
+
 function getOmegaM_a(a, Om, Ol, w0, wa) {
     const z = 1.0 / a - 1.0;
     const Esq = getHubbleFactor(z, Om, Ol, w0, wa) ** 2;
     return Om * Math.pow(a, -3) / Esq;
 }
 
-// Find scale factor a where Omega_m(a) = 0.5 (matter-DE equality)
-// For matter-dominated cosmologies where Omega_m >= 0.5 always, returns 1.0
+
+
 function findEqualityScaleFactor(Om, Ol, w0, wa) {
     const OmNow = getOmegaM_a(1.0, Om, Ol, w0, wa);
     if (OmNow >= 0.5) return 1.0;
@@ -67,12 +67,12 @@ function generateCosmologyLUT(Om, Ol, w0, wa) {
     const tableSize = 10000;
 
     const data = new Float32Array(tableSize * 3);
-    const TARGET_VISUAL_START = TARGET_VISUAL_D1_START;  // from constants.js
+    const TARGET_VISUAL_START = TARGET_VISUAL_D1_START;
     const growthVals = new Float32Array(tableSize);
     const zInfinity = 200;
     const integrand = (zVal) => {
         const E = getHubbleFactor(zVal, Om, Ol, w0, wa);
-        if (E < 1e-10) return 0;   // guard: E→0 in unphysical regimes (very negative Ω_k)
+        if (E < 1e-10) return 0;
         return (1 + zVal) / Math.pow(E, 3);
     };
 
@@ -95,13 +95,13 @@ function generateCosmologyLUT(Om, Ol, w0, wa) {
         growthVals[i] = Ez * sumG;
     }
 
-    // Find first finite non-zero growth value (earliest valid epoch)
+
     let numStart = growthVals[0];
     if (!isFinite(numStart) || numStart <= 0) {
         for (let j = 1; j < tableSize; j++) {
             if (isFinite(growthVals[j]) && growthVals[j] > 0) { numStart = growthVals[j]; break; }
         }
-        if (!isFinite(numStart) || numStart <= 0) numStart = 1; // ultimate fallback
+        if (!isFinite(numStart) || numStart <= 0) numStart = 1;
     }
     const scaleFactor = TARGET_VISUAL_START / numStart;
     for (let i = 0; i < tableSize; i++) {
@@ -109,8 +109,8 @@ function generateCosmologyLUT(Om, Ol, w0, wa) {
         data[i * 3 + 2] = isFinite(v) ? v : 0;
     }
 
-    // Gravity scaling reference: f(a) = Omega_m(a)^0.55 (Linder 2005 growth rate approx.)
-    // Normalised at matter-DE equality where Omega_m(a_ref) = 0.5
+
+
     const aRef = findEqualityScaleFactor(Om, Ol, w0, wa);
     const fRef = Math.pow(getOmegaM_a(aRef, Om, Ol, w0, wa), 0.55);
 
@@ -152,7 +152,7 @@ function getValuesAtTime(t, lut) {
     };
 }
 
-// Lookup by redshift z (z is monotonically decreasing in the LUT: index 0 = Z_MAX, last = 0)
+
 function getValuesAtRedshift(z, lut) {
     const data = lut.data;
     const count = data.length / 3;
@@ -165,12 +165,12 @@ function getValuesAtRedshift(z, lut) {
         return { z: Z_MAX, D: data[2] };
     }
 
-    // Binary search on z column (decreasing)
+
     let low = 0, high = count - 1;
     while (low <= high) {
         const mid = (low + high) >>> 1;
-        if (data[mid * 3 + 1] > z) low = mid + 1;   // midZ > target -> go right (smaller z)
-        else high = mid - 1;                          // midZ <= target -> go left (larger z)
+        if (data[mid * 3 + 1] > z) low = mid + 1;
+        else high = mid - 1;
     }
 
     if (low >= count) {
@@ -179,8 +179,8 @@ function getValuesAtRedshift(z, lut) {
     }
     if (high < 0) return { z: Z_MAX, D: data[2] };
 
-    const idx1 = high; // z just above target
-    const idx2 = low;  // z just below target
+    const idx1 = high;
+    const idx2 = low;
     const z1 = data[idx1 * 3 + 1];
     const z2 = data[idx2 * 3 + 1];
 

@@ -1,16 +1,16 @@
 
-/**
- * Cosmic Web Explorer
- * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-// i18n.js — Internationalization dictionary for UI and Canvas text
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -55,13 +55,13 @@ const i18n = {
         gpu: "GPU",
         structureSharpening: "Structure Sharpening",
         flatUniverse: "Flat Universe",
-        // Displayed as Eq. of State (w₀)
+
         eqOfState: "Eq. of State",
-        // Displayed as Evolution (wₐ)
+
         evolutionWa: "Evolution",
-        // Displayed as Matter (Ωm)
+
         matterDensity: "Matter",
-        // Displayed as Dark Energy (ΩΛ)
+
         darkEnergy: "Dark Energy",
         realSpace: "Real Space",
         redshiftSpace: "Redshift Space",
@@ -236,13 +236,13 @@ const i18n = {
         gpu: "GPU",
         structureSharpening: "Strukturverbesserung",
         flatUniverse: "Flaches Universum",
-        // Angezeigt als Zustandsgleichung (w₀)
+
         eqOfState: "Zustandsgleichung",
-        // Angezeigt als Entwicklung (wₐ)
+
         evolutionWa: "Entwicklung",
-        // Angezeigt als Materie (Ωm)
+
         matterDensity: "Materie",
-        // Angezeigt als Dunkle Energie (ΩΛ)
+
         darkEnergy: "Dunkle Energie",
         realSpace: "Realer Raum",
         redshiftSpace: "Rotverschiebungsraum",

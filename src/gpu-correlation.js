@@ -1,26 +1,26 @@
-/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-// ============================================================
-// GPU Correlation Function via WebGPU Compute Shaders
-// ============================================================
-// Computes radial pair-distance histograms for the 2-point
-// correlation function.  Accepts configurable "centres":
-//   • BAO mode: the known BAO centre positions (~10-50)
-//   • Pk-spectrum mode (future): all tracers or a subsample
-//
-// Shares the WebGPU device created by GPUGravityCompute.
-// Runs synchronously (tiny output buffer = cheap readback).
-// Falls back to the CPU path in drawStatsChart when unavailable.
-// ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const CORRELATION_WGSL = `
 struct Params {
@@ -34,12 +34,9 @@ struct Params {
     _pad: u32,
 };
 
-// Particle positions: interleaved [x0,y0, x1,y1, ...]
 @group(0) @binding(0) var<storage, read> positions: array<f32>;
-// Centre positions: interleaved [cx0,cy0, cx1,cy1, ...]
 @group(0) @binding(1) var<storage, read> centers: array<f32>;
 @group(0) @binding(2) var<uniform> params: Params;
-// Output histogram bins (atomic u32 counters)
 @group(0) @binding(3) var<storage, read_write> histogram: array<atomic<u32>>;
 
 @compute @workgroup_size(64)
@@ -55,12 +52,10 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     let halfW = params.simW * 0.5;
     let halfH = params.simH * 0.5;
 
-    // Iterate over all particles, compute distance to this centre
     for (var i: u32 = 0u; i < params.numParticles; i = i + 1u) {
         var dx = positions[i * 2u] - cx;
         var dy = positions[i * 2u + 1u] - cy;
 
-        // Periodic wrapping (nearest image)
         if (dx > halfW)  { dx = dx - params.simW; }
         if (dx < -halfW) { dx = dx + params.simW; }
         if (dy > halfH)  { dy = dy - params.simH; }
@@ -85,28 +80,28 @@ class GPUCorrelationCompute {
         this.pipeline = null;
         this.bindGroupLayout = null;
 
-        // Allocated capacities
+
         this.allocatedN = 0;
         this.allocatedCenters = 0;
         this.allocatedBins = 0;
 
-        // GPU buffers
+
         this.positionBuffer = null;
         this.centerBuffer = null;
         this.paramsBuffer = null;
         this.histogramBuffer = null;
         this.stagingBuffer = null;
 
-        // CPU-side scratch
+
         this._positionsInterleaved = null;
         this._centersInterleaved = null;
     }
 
-    /**
-     * Initialise using an existing WebGPU device (shared with gravity).
-     * @param {GPUDevice} device - the device from GPUGravityCompute
-     * @returns {boolean} success
-     */
+
+
+
+
+
     async init(device) {
         if (!device) return false;
 
@@ -136,7 +131,7 @@ class GPUCorrelationCompute {
                 compute: { module: shaderModule, entryPoint: 'main' }
             });
 
-            // Params buffer: 8 fields × 4 bytes = 32 bytes
+
             this.paramsBuffer = device.createBuffer({
                 size: 32,
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -152,9 +147,9 @@ class GPUCorrelationCompute {
         }
     }
 
-    /**
-     * Ensure buffers are large enough.
-     */
+
+
+
     _ensureCapacity(N, numCenters, numBins) {
         const device = this.device;
 
@@ -184,7 +179,7 @@ class GPUCorrelationCompute {
             if (this.histogramBuffer) this.histogramBuffer.destroy();
             if (this.stagingBuffer) this.stagingBuffer.destroy();
             const allocBins = Math.max(256, Math.ceil(numBins * 1.5));
-            // Histogram: u32 per bin
+
             this.histogramBuffer = device.createBuffer({
                 size: allocBins * 4,
                 usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST,
@@ -197,21 +192,21 @@ class GPUCorrelationCompute {
         }
     }
 
-    /**
-     * Compute correlation histogram on GPU.
-     *
-     * @param {Float32Array} physX       - tracer X positions
-     * @param {Float32Array} physY       - tracer Y positions
-     * @param {number} N                 - tracer count
-     * @param {Array<{x,y}>} centers     - centre positions (BAO centres or subsample)
-     * @param {number} binSize           - histogram bin width in pixels
-     * @param {number} numBins           - number of bins
-     * @param {number} maxDist           - maximum correlation distance (pixels)
-     * @param {number} simW              - simulation width
-     * @param {number} simH              - simulation height
-     * @param {boolean} autoCorrelation  - if true, use all particles as both positions and centers (P(k) mode)
-     * @returns {Uint32Array|null}       - raw bin counts, or null on failure
-     */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     async compute(physX, physY, N, centers, binSize, numBins, maxDist, simW, simH, autoCorrelation = false) {
         if (!this.available || !this.device) return null;
         const numCenters = autoCorrelation ? N : centers.length;
@@ -222,7 +217,7 @@ class GPUCorrelationCompute {
 
             const device = this.device;
 
-            // Upload positions
+
             const pos = this._positionsInterleaved;
             for (let i = 0; i < N; i++) {
                 pos[i * 2] = physX[i];
@@ -231,10 +226,10 @@ class GPUCorrelationCompute {
             device.queue.writeBuffer(this.positionBuffer, 0, pos, 0, N * 2);
 
             if (autoCorrelation) {
-                // Auto-correlation: centers = positions (reuse the same interleaved data)
+
                 device.queue.writeBuffer(this.centerBuffer, 0, pos, 0, N * 2);
             } else {
-                // Upload centres from array of {x,y} objects
+
                 const cen = this._centersInterleaved;
                 for (let i = 0; i < numCenters; i++) {
                     cen[i * 2] = centers[i].x;
@@ -243,7 +238,7 @@ class GPUCorrelationCompute {
                 device.queue.writeBuffer(this.centerBuffer, 0, cen, 0, numCenters * 2);
             }
 
-            // Upload params
+
             const paramsData = new ArrayBuffer(32);
             const pv = new DataView(paramsData);
             pv.setFloat32(0, simW, true);
@@ -252,15 +247,15 @@ class GPUCorrelationCompute {
             pv.setUint32(12, numCenters, true);
             pv.setFloat32(16, binSize, true);
             pv.setUint32(20, numBins, true);
-            pv.setFloat32(24, maxDist * maxDist, true);  // maxDistSq
-            pv.setUint32(28, 0, true);                   // padding
+            pv.setFloat32(24, maxDist * maxDist, true);
+            pv.setUint32(28, 0, true);
             device.queue.writeBuffer(this.paramsBuffer, 0, paramsData);
 
-            // Clear histogram buffer (zero all bins)
+
             const zeros = new Uint32Array(numBins);
             device.queue.writeBuffer(this.histogramBuffer, 0, zeros);
 
-            // Dispatch: one thread per centre
+
             const bindGroup = device.createBindGroup({
                 layout: this.bindGroupLayout,
                 entries: [
@@ -279,12 +274,12 @@ class GPUCorrelationCompute {
             pass.dispatchWorkgroups(workgroupCount);
             pass.end();
 
-            // Copy histogram to staging
+
             const readSize = numBins * 4;
             encoder.copyBufferToBuffer(this.histogramBuffer, 0, this.stagingBuffer, 0, readSize);
             device.queue.submit([encoder.finish()]);
 
-            // Readback (synchronous — histogram is tiny)
+
             await this.stagingBuffer.mapAsync(GPUMapMode.READ, 0, readSize);
             const result = new Uint32Array(this.stagingBuffer.getMappedRange(0, readSize).slice(0));
             this.stagingBuffer.unmap();
@@ -306,7 +301,7 @@ class GPUCorrelationCompute {
             if (buf) buf.destroy();
         }
         this.available = false;
-        // Do NOT destroy the device — it's shared with GPUGravityCompute
+
         this.device = null;
     }
 }

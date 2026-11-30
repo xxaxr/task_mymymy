@@ -1,16 +1,16 @@
-/**
- * Cosmic Web Explorer
- * * A real-time cosmological visualization tool.
- * Copyright (c) 2026 Nico Schuster. Licensed under the GNU AGPLv3.
- * * ---
- * This tool is shared for educational and research purposes. It is provided
- * "as-is," without any warranty of any kind.
- * * For full license terms and citation instructions, please visit:
- * https://github.com/nicosmo/cosmic_web_explorer
- */
 
-// void-worker.js — Voronoi tessellation, void finding, and void statistics
-// Runs in a Web Worker for off-main-thread computation
+
+
+
+
+
+
+
+
+
+
+
+
 
 importScripts("https://unpkg.com/d3-delaunay@6");
 
@@ -25,10 +25,10 @@ self.onmessage = function(e) {
     const allPoints = [];
     const ghostToReal = new Map();
 
-    // Real particles
+
     for (let i = 0; i < N; i++) allPoints.push([physX[i], physY[i]]);
 
-    // Ghost particles for periodic boundaries
+
     for (let i = 0; i < N; i++) {
         const x = physX[i], y = physY[i];
         const nearL = x < bufferX, nearR = x > width - bufferX;
@@ -49,7 +49,7 @@ self.onmessage = function(e) {
     const cellAreas = new Float32Array(N);
     const meanArea = (width * height) / N;
 
-    // Only send polygons if N is manageable (at high N, cells are too small to see)
+
     const skipPolygons = N > 250000;
     const polygons = [];
 
@@ -76,7 +76,7 @@ self.onmessage = function(e) {
     const ghostPolygons = [];
 
     if (showVoids) {
-        // --- GHOST CELL EXTRACTION (skip at high N — cells too small to draw) ---
+
         if (!skipPolygons) {
             for (let i = N; i < allPoints.length; i++) {
                 const cell = voronoi.cellPolygon(i);
@@ -98,7 +98,7 @@ self.onmessage = function(e) {
             }
         }
 
-        // --- NEIGHBOR GRAPH ---
+
         const neighbors = Array.from({ length: N }, () => new Set());
         for (let i = 0; i < N; i++) {
             for (const j of delaunay.neighbors(i)) {
@@ -110,7 +110,7 @@ self.onmessage = function(e) {
             }
         }
 
-        // --- VOID FINDING (Watershed) ---
+
         const isLocalMinimum = new Array(N).fill(false);
         for (let i = 0; i < N; i++) {
             let isMin = true;
@@ -154,8 +154,8 @@ self.onmessage = function(e) {
             }
         }
 
-        // BFS second pass: propagate into remaining unassigned cells
-        // (handles equal-density plateaus missed by single-pass watershed)
+
+
         const frontier = [];
         for (let i = 0; i < N; i++) {
             if (voidIDs[i] !== -1) {
@@ -176,7 +176,7 @@ self.onmessage = function(e) {
             }
         }
 
-        // --- MERGING (Union-Find) ---
+
         const parent = new Int32Array(currentVoidID + 1);
         for(let i=0; i<=currentVoidID; i++) parent[i] = i;
 
@@ -194,24 +194,24 @@ self.onmessage = function(e) {
             if (rootI !== rootJ) parent[rootI] = rootJ;
         };
 
-        // VOID MERGING PARAMETERS:
-        // PARAMETER 1: Wall Density Threshold
-        // Currently set to 1.0 (in units of the mean density of the universe).
-        // If the density of two adjacent border cells are BOTH below this number,
-        // that section of the "wall" between the voids is considered "open" (a hole).
-        // - Decrease (e.g., 0.5) to merge LESS often (requires a very empty wall to merge).
-        // - Increase (e.g., 2.0) to merge MORE often (allows denser walls to be considered open).
+
+
+
+
+
+
+
         const wallDensityThreshold = 1.0;
-        // PARAMETERS 2 & 3: The Merge Trigger Conditions
-        // stats.open > minAbsoluteHoleSize : Absolute Minimum Hole Size
-        //   Requires at least minAbsoluteHoleSize+1 contiguous/scattered open cell pairs between the two voids.
-        //   - Increase (e.g., > 10) to prevent small leaks from triggering a merge.
-        //   - Decrease (e.g., > 0) to allow tiny leaks to merge voids.
-        //
-        // (stats.open / stats.total) > minRelativeHoleSize : Relative Hole Size in units of the total shared boundary length
-        //   Requires that more than minRelativeHoleSize of the total shared boundary must be "open".
-        //   - Increase (e.g., > 0.4) to merge LESS often (requires 40% of the wall to be missing).
-        //   - Decrease (e.g., > 0.02) to merge MORE often (only 2% of the wall needs to be missing).
+
+
+
+
+
+
+
+
+
+
         const minAbsoluteHoleSize = 3.;
         const minRelativeHoleSize = 0.2;
 
@@ -247,7 +247,7 @@ self.onmessage = function(e) {
             }
         }
 
-        // Merge small voids iteratively
+
         if (minVoidRadiusPx > 0) {
             let iterations = 0;
             let somethingMerged = true;
@@ -321,7 +321,7 @@ self.onmessage = function(e) {
             }
         }
 
-        // --- RELABEL ---
+
         const mapping = new Int32Array(currentVoidID + 1).fill(-1);
         let nextID = 0;
         for(let i=1; i<=currentVoidID; i++) {
@@ -337,7 +337,7 @@ self.onmessage = function(e) {
             if(voidIDs[i] !== -1) voidIDs[i] = mapping[voidIDs[i]];
         }
 
-        // --- GENERATE BOUNDARY OUTLINES ---
+
         const { halfedges, triangles } = delaunay;
 
         const getVoidID = (idx) => {
@@ -367,8 +367,8 @@ self.onmessage = function(e) {
 
             let isBoundary = false;
             if (vA !== vB) {
-                // Always show boundaries between different void IDs
-                // regardless of density threshold (Color Cutoff)
+
+
                 const validA = (vA !== -1);
                 const validB = (vB !== -1);
                 if (validA || validB) isBoundary = true;
@@ -389,7 +389,7 @@ self.onmessage = function(e) {
             }
         }
 
-        // --- PBC-AWARE CENTER CALCULATIONS ---
+
         const k = (2 * Math.PI) / width;
         const ky = (2 * Math.PI) / height;
 
